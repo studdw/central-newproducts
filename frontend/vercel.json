@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://new-products-hub-api.onrender.com" },
+    { "source": "/api/(.*)", "destination": "https://new-products-hub-api.onrender.com/api/$1" },
     { "source": "/((?!assets/|img/).*)", "destination": "/index.html" }
   ],
   "headers": [
