@@ -1,0 +1,14 @@
+fastapi==0.136.3
+uvicorn[standard]==0.35.0
+sqlalchemy==2.0.43
+alembic==1.16.5
+psycopg[binary]==3.2.10
+pydantic==2.12.5
+argon2-cffi==25.1.0
+PyJWT==2.10.1
+python-multipart==0.0.20
+openpyxl==3.1.5
+python-pptx==1.0.2
+python-docx==1.2.0
+pypdf==6.1.1
+email-validator==2.3.0

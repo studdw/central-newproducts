@@ -1,0 +1,8 @@
+.env
+*.db
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+backend/storage/
+storage/
