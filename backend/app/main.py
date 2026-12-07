@@ -82,6 +82,6 @@ for r in (auth, users, meta, assets, strategy, documents, search, alerts, histor
     app.include_router(r.router)
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 def health():
     return {"status": "ok"}
