@@ -4,21 +4,21 @@ export type FileKind = "excel" | "word" | "powerpoint" | "pdf" | "texto" | "loop
   | "zip" | "email" | "pasta" | "pagina" | "lista" | "arquivo";
 
 export const KIND_META: Record<FileKind, { label: string; code: string; color: string }> = {
-  excel: { label: "Planilha Excel", code: "XLS", color: "#107c41" },
-  word: { label: "Documento Word", code: "DOC", color: "#185abd" },
-  powerpoint: { label: "Apresentação PowerPoint", code: "PPT", color: "#c43e1c" },
-  pdf: { label: "PDF", code: "PDF", color: "#b30b00" },
-  texto: { label: "Texto", code: "TXT", color: "#5d6e65" },
-  loop: { label: "Componente Loop", code: "LOOP", color: "#7a3ff2" },
-  onenote: { label: "OneNote", code: "ONE", color: "#7719aa" },
-  video: { label: "Vídeo", code: "VID", color: "#0f6cbd" },
-  imagem: { label: "Imagem", code: "IMG", color: "#8a5a00" },
-  zip: { label: "Arquivo compactado", code: "ZIP", color: "#6b5d2e" },
-  email: { label: "E-mail", code: "MSG", color: "#0f6cbd" },
-  pasta: { label: "Pasta do SharePoint", code: "PASTA", color: "#c79400" },
-  pagina: { label: "Página do SharePoint", code: "WEB", color: "#03787c" },
-  lista: { label: "Lista do SharePoint", code: "LISTA", color: "#03787c" },
-  arquivo: { label: "Arquivo", code: "ARQ", color: "#5d6e65" },
+  excel: { label: "Planilha Excel", code: "XLS", color: "#23C02E" },
+  word: { label: "Documento Word", code: "DOC", color: "#0049FF" },
+  powerpoint: { label: "Apresentação PowerPoint", code: "PPT", color: "#F46B06" },
+  pdf: { label: "PDF", code: "PDF", color: "#D82749" },
+  texto: { label: "Texto", code: "TXT", color: "#516D7F" },
+  loop: { label: "Componente Loop", code: "LOOP", color: "#9836C6" },
+  onenote: { label: "OneNote", code: "ONE", color: "#9836C6" },
+  video: { label: "Vídeo", code: "VID", color: "#38C9EE" },
+  imagem: { label: "Imagem", code: "IMG", color: "#516D7F" },
+  zip: { label: "Arquivo compactado", code: "ZIP", color: "#8AA9B7" },
+  email: { label: "E-mail", code: "MSG", color: "#38C9EE" },
+  pasta: { label: "Pasta do SharePoint", code: "PASTA", color: "#516D7F" },
+  pagina: { label: "Página do SharePoint", code: "WEB", color: "#38C9EE" },
+  lista: { label: "Lista do SharePoint", code: "LISTA", color: "#38C9EE" },
+  arquivo: { label: "Arquivo", code: "ARQ", color: "#516D7F" },
 };
 
 const EXT: Record<string, FileKind> = {

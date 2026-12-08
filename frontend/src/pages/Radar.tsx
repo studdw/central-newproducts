@@ -8,13 +8,13 @@ import { AssetSummary } from "../types";
 const norm = (s?: string | null) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const DECISIONS = ["Atacar", "Expandir", "Defender", "Diferir", "Despriorizar"];
 const STATUS_WEIGHT: Record<string, number> = { Forte: 1, "Em construção": 0.66, Parcial: 0.33, Ausente: 0 };
-const SOFT: Record<string, string> = { Ausente: "#fdecea", Parcial: "#fdf3dc", "Em construção": "#e8f0fb", Forte: "#e7f7e8" };
+const SOFT: Record<string, string> = { Ausente: "#EAEEF0", Parcial: "#EAEEF0", "Em construção": "#C8DAFB", Forte: "#CDF1D6" };
 const ACTIVE = ["Pré-Viabilidade", "Viabilidade", "Planejamento", "Execução"];
 
 /* Geometria do alvo: anéis no centro, rótulos em colunas laterais (nunca se sobrepõem). */
 const W = 900, H = 540, CX = 450, CY = 270;
 const RING_R = [72, 118, 162, 202, 238];
-const RING_FILL = ["url(#rdxCore)", "#e6f6e8", "#eef8f0", "#f4faf5", "#f9fcfa"];
+const RING_FILL = ["url(#rdxCore)", "#EAEEF0", "#FFFFFF", "#EAEEF0", "#FFFFFF"];
 const LABEL_GAP = 34;
 const LABEL_X = RING_R[4] + 34;
 const ELBOW_X = RING_R[4] + 16;
@@ -158,18 +158,18 @@ export default function Radar() {
                     <svg className="rdx-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Alvo de decisão por território">
                       <defs>
                         <radialGradient id="rdxCore" cx="50%" cy="40%" r="65%">
-                          <stop offset="0%" stopColor="#dcf6df" />
-                          <stop offset="100%" stopColor="#b3e8b8" />
+                          <stop offset="0%" stopColor="#CDF1D6" />
+                          <stop offset="100%" stopColor="#AAE3AF" />
                         </radialGradient>
                         <filter id="rdxShadow" x="-50%" y="-50%" width="200%" height="200%">
-                          <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#0f2a1c" floodOpacity="0.22" />
+                          <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#516D7F" floodOpacity="0.22" />
                         </filter>
                       </defs>
 
                       {/* anéis */}
                       {[...DECISIONS].map((_, k) => DECISIONS.length - 1 - k).map((ri) => (
                         <circle key={ri} cx={CX} cy={CY} r={RING_R[ri]} fill={RING_FILL[ri]}
-                          stroke={ri === 0 ? "none" : "#d6e8da"} strokeWidth={1.2} strokeDasharray={ri === 0 ? undefined : "3 5"}
+                          stroke={ri === 0 ? "none" : "#8AA9B7"} strokeWidth={1.2} strokeDasharray={ri === 0 ? undefined : "3 5"}
                           className={`rdx-ring ${current && current.ring !== ri ? "dim" : ""}`} />
                       ))}
                       {/* eixos discretos */}
@@ -182,7 +182,7 @@ export default function Radar() {
                         const w = d.length * 7.4 + 18;
                         return (
                           <g key={d} className="rdx-ringlabel">
-                            {ri > 0 && <rect x={CX - w / 2} y={y - 10} width={w} height={20} rx={10} fill="#fff" stroke="#d6e8da" />}
+                            {ri > 0 && <rect x={CX - w / 2} y={y - 10} width={w} height={20} rx={10} fill="#fff" stroke="#8AA9B7" />}
                             <text x={CX} y={y + 4} textAnchor="middle" className={ri === 0 ? "core" : ""}>{d.toUpperCase()}</text>
                           </g>
                         );
@@ -196,7 +196,7 @@ export default function Radar() {
                         return (
                           <path key={"l" + t.name} d={`M ${sx} ${t.y} L ${ex} ${t.ly} L ${lx} ${t.ly}`}
                             className={`rdx-leader ${focus && focus !== t.name ? "dim" : ""} ${focus === t.name ? "on" : ""}`}
-                            style={{ stroke: t.gap ? "#e08a82" : undefined }} />
+                            style={{ stroke: t.gap ? "#FF7D7D" : undefined }} />
                         );
                       })}
 
@@ -213,8 +213,8 @@ export default function Radar() {
                             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(t.name); } }}>
                             {t.gap && <circle className="rdx-gapring" cx={t.x} cy={t.y} r={t.r + 5} />}
                             <circle className="rdx-dot" cx={t.x} cy={t.y} r={t.r} fill={color}
-                              stroke={t.gap ? "#d9483b" : "#fff"} strokeWidth={t.gap ? 2 : 3} filter="url(#rdxShadow)" />
-                            <text x={t.x} y={t.y + 4.5} textAnchor="middle" className="rdx-num" style={{ fill: t.gap ? "#c8372b" : "#fff", fontSize: t.r < 13 ? 11 : 13 }}>
+                              stroke={t.gap ? "#D82749" : "#fff"} strokeWidth={t.gap ? 2 : 3} filter="url(#rdxShadow)" />
+                            <text x={t.x} y={t.y + 4.5} textAnchor="middle" className="rdx-num" style={{ fill: t.gap ? "#D82749" : "#fff", fontSize: t.r < 13 ? 11 : 13 }}>
                               {t.assets.length}
                             </text>
                           </g>
@@ -240,7 +240,7 @@ export default function Radar() {
                     </svg>
                     <div className="target-legend">
                       {DECISIONS.map((d) => <span key={d}><span className="dot" style={{ background: DECISION_COLOR[d] }} />{d}</span>)}
-                      <span><span className="dot" style={{ background: "#fff", border: "2px dashed #d9483b" }} />Lacuna</span>
+                      <span><span className="dot" style={{ background: "#fff", border: "2px dashed #D82749" }} />Lacuna</span>
                     </div>
                   </div>
 
@@ -258,7 +258,7 @@ export default function Radar() {
                               <div className="chips">{list.map((t) => (
                                 <button type="button" key={t.name} className="chip" onClick={() => setSel(t.name)}
                                   onMouseEnter={() => setHover(t.name)} onMouseLeave={() => setHover(null)}
-                                  style={t.gap ? { borderColor: "#f1b8b2", color: "var(--danger)" } : undefined}>
+                                  style={t.gap ? { borderColor: "#FF7D7D", color: "var(--danger)" } : undefined}>
                                   {t.name} · {t.assets.length}
                                 </button>))}</div>
                             </div>
@@ -268,7 +268,7 @@ export default function Radar() {
                     ) : (
                       <>
                         <div className="row">
-                          <span className="badge" style={{ background: DECISION_COLOR[current.decision], color: current.ring <= 1 ? "#06210c" : "#fff", borderColor: "transparent" }}>{current.decision}</span>
+                          <span className="badge" style={{ background: DECISION_COLOR[current.decision], color: current.ring <= 1 ? "#FFFFFF" : "#fff", borderColor: "transparent" }}>{current.decision}</span>
                           <span className="spacer" />
                           <button type="button" className="btn link small" onClick={() => setSel(null)}>Ver todos</button>
                         </div>
@@ -303,7 +303,7 @@ export default function Radar() {
                       <div key={d} className="dcol" style={{ background: d === "Atacar" ? "var(--brand-soft)" : undefined }}>
                         <h3 className="h3"><span className="dot" style={{ background: DECISION_COLOR[d] }} />{d}<span className="badge" style={{ marginLeft: "auto" }}>{ts.length}</span></h3>
                         {ts.map((t) => (
-                          <div key={t.name} className="terr" style={t.gap ? { boxShadow: "inset 0 0 0 2px #f1b8b2", background: "#fff" } : undefined}>
+                          <div key={t.name} className="terr" style={t.gap ? { boxShadow: "inset 0 0 0 2px #FF7D7D", background: "#fff" } : undefined}>
                             <strong style={{ color: "var(--ink)" }}>{t.name}</strong>
                             <div className="small muted">{t.assets.length} ativo(s){t.gap ? ", lacuna" : ""}</div>
                             {t.assets.slice(0, 4).map((a) => <Link key={a.id} to={`/ativos/${a.id}`} className="small" style={{ display: "block" }}>{a.name}</Link>)}

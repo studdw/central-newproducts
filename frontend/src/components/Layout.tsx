@@ -102,7 +102,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="foot">
           <strong>{user?.name}</strong>
           {user?.role === "admin" ? "Administrador" : "Membro da equipe"}
-          {meta?.demo_mode && <div style={{ marginTop: 6, color: "#ffd479" }}>Ambiente de demonstração com dados fictícios</div>}
+          {meta?.demo_mode && <div style={{ marginTop: 6, color: "#F7EF74" }}>Ambiente de demonstração com dados fictícios</div>}
         </div>
       </aside>
 

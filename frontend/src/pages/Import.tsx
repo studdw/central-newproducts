@@ -121,7 +121,7 @@ export default function Import() {
           <div className="wrap split-7-5" style={{ alignItems: "center" }}>
             <Reveal className="stack">
               <h2 className="display">Importação concluída.</h2>
-              <p className="lead" style={{ color: "#b9d6c0" }}>{result.created} criados, {result.updated} atualizados e {result.skipped} sem mudança. Tudo ficou registrado no histórico.</p>
+              <p className="lead" style={{ color: "#EAEEF0" }}>{result.created} criados, {result.updated} atualizados e {result.skipped} sem mudança. Tudo ficou registrado no histórico.</p>
             </Reveal>
             <div className="row"><Link to="/ativos" className="btn primary">Ver ativos</Link><Link to="/pipeline" className="btn ghost">Abrir pipeline</Link></div>
           </div>

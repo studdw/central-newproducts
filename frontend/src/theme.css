@@ -1,0 +1,107 @@
+/* theme.css | Paleta oficial Libbs. Importar por ÚLTIMO no main.tsx.
+   Principais: Verde Saúde, Cinza Tecnologia e Azul Confiança.
+   Auxiliares (laranja, ciano, roxo, vermelho, amarelo, rosa): só para status, alertas e categorias. */
+:root {
+  /* Verde Saúde */
+  --verde: #23C02E; --verde-80: #87D78A; --verde-60: #AAE3AF; --verde-30: #CDF1D6;
+  /* Cinza Tecnologia */
+  --cinza: #516D7F; --cinza-60: #8AA9B7; --cinza-10: #EAEEF0;
+  /* Azul Confiança */
+  --azul: #0049FF; --azul-80: #6490F6; --azul-60: #96B4F8; --azul-30: #C8DAFB;
+  /* Auxiliares */
+  --laranja: #F46B06; --laranja-claro: #FFA359; --ciano: #38C9EE; --ciano-claro: #8CEEFF;
+  --roxo: #9836C6; --roxo-claro: #D6A1F7; --vermelho: #D82749; --vermelho-claro: #FF7D7D;
+  --amarelo: #F4CC21; --amarelo-claro: #F7EF74; --rosa: #E240A0; --rosa-claro: #FF99D6;
+
+  /* tokens do sistema */
+  --brand: var(--verde);
+  --brand-strong: var(--azul);       /* links e destaques de texto: legíveis sobre branco */
+  --brand-soft: var(--verde-30);
+  --forest: var(--cinza);            /* barra lateral, seções escuras, botões escuros */
+  --forest-2: var(--azul);
+  --ink: var(--cinza);
+  --ink-2: var(--cinza);
+  --muted: var(--cinza);
+  --line: var(--cinza-10);
+  --bg: #FFFFFF;
+  --bg-alt: var(--cinza-10);
+  --bg-deep: var(--cinza);
+  --danger: var(--vermelho);
+  --warn: var(--laranja);
+  --info: var(--azul);
+  --shadow-s: 0 1px 2px rgba(81, 109, 127, 0.08), 0 2px 8px rgba(81, 109, 127, 0.06);
+  --shadow: 0 10px 30px rgba(81, 109, 127, 0.12);
+  --shadow-l: 0 24px 60px rgba(81, 109, 127, 0.2);
+}
+
+/* hierarquia: com uma única cor de texto, o contraste vem de peso e tamanho */
+.muted, .lead, .hint, th { font-weight: 400; }
+.lead { opacity: 0.92; }
+.muted { opacity: 0.85; }
+h1, h2, h3, .display, .h1, .h2, .num, .num-xl { color: var(--cinza); }
+
+/* botões */
+.btn.primary { background: var(--verde); color: #FFFFFF; box-shadow: 0 6px 18px rgba(35, 192, 46, 0.3); }
+.btn.primary:hover:not(:disabled) { background: var(--verde); box-shadow: 0 10px 26px rgba(35, 192, 46, 0.42); transform: translateY(-1px); }
+.btn.dark { background: var(--cinza); color: #FFFFFF; }
+.btn.dark:hover:not(:disabled) { background: var(--azul); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--verde); background: var(--verde-30); }
+.btn.danger { color: var(--vermelho); border-color: var(--vermelho-claro); }
+a:hover { color: var(--azul); }
+
+/* barra lateral */
+.sidebar { background: var(--cinza); color: var(--cinza-10); }
+.nav a { color: var(--cinza-10); }
+.nav a:hover { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
+.nav a.active { background: var(--verde); color: #FFFFFF; }
+.nav-group, .sidebar .app-name span { color: var(--verde-30); }
+.nav a .count { background: var(--vermelho); }
+
+/* cards e seções */
+.card.brand, .card.brand .num, .card.brand .num-xl, .card.brand h3 { color: #FFFFFF; }
+.section.deep, .card.dark { color: var(--cinza-10); }
+.section.deep .muted, .card.dark .muted { color: var(--cinza-10); opacity: 0.85; }
+
+/* selos de status */
+.badge { color: var(--cinza); border-color: var(--cinza-10); background: var(--cinza-10); }
+.badge.green { background: var(--verde-30); color: var(--cinza); border-color: var(--verde-60); }
+.badge.dark { background: var(--cinza); color: #FFFFFF; border-color: var(--cinza); }
+.badge.blue { background: var(--azul-30); color: var(--azul); border-color: var(--azul-60); }
+.badge.amber { background: var(--amarelo-claro); color: var(--cinza); border-color: var(--amarelo); }
+.badge.red { background: var(--vermelho); color: #FFFFFF; border-color: var(--vermelho); }
+.badge.gray { background: var(--cinza-10); color: var(--cinza); }
+
+/* avisos */
+.notice { background: var(--amarelo-claro); color: var(--cinza); border-color: var(--amarelo); }
+.toast { background: var(--cinza); }
+.toast.error { background: var(--vermelho); }
+.error-state { background: #FFFFFF; border-color: var(--vermelho-claro); }
+.field-error { color: var(--vermelho); }
+.save-status.dirty { color: var(--laranja); }
+.save-status.dirty .dot { background: var(--laranja); box-shadow: 0 0 0 4px rgba(244, 107, 6, 0.18); }
+.save-status.saved { color: var(--verde); }
+
+/* foco e formulários */
+:focus-visible { outline-color: rgba(0, 73, 255, 0.45); }
+input:focus, select:focus, textarea:focus, .sel-btn:focus-visible, .sel.open .sel-btn { border-color: var(--azul); box-shadow: 0 0 0 4px rgba(0, 73, 255, 0.14); }
+.sel.active .sel-btn { border-color: var(--verde-60); background: #FFFFFF; }
+.sel-opt.hl { background: var(--cinza-10); }
+.sel-opt .opt-check { color: var(--verde); }
+
+/* barra de progresso e rolagem */
+.top-progress span { background: linear-gradient(90deg, var(--verde), var(--azul)); box-shadow: 0 0 10px rgba(0, 73, 255, 0.35); }
+* { scrollbar-color: var(--cinza) transparent; }
+*::-webkit-scrollbar-thumb { background: var(--cinza); border: 3px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--verde); border: 2px solid transparent; background-clip: padding-box; }
+
+/* radar */
+.rdx-ringlabel text.core { fill: var(--cinza); }
+.rdx-leader.on, .rdx-bubble.on .rdx-dot { stroke: var(--cinza); }
+.rdx-name { fill: var(--cinza); }
+.rdx-label.on .rdx-name, .rdx-label:hover .rdx-name { fill: var(--azul); }
+.rd-kpi.dark { background: var(--cinza); border-color: var(--cinza); }
+.cov-bar span { background: linear-gradient(90deg, var(--verde), var(--verde-60)); }
+.view-toggle button.on, .chip.on { background: var(--cinza); color: #FFFFFF; border-color: var(--cinza); }
+.q-bubble { background: var(--cinza); }
+.hamburger:hover { background: var(--verde-30); border-color: var(--verde); }
+.hamburger span { background: var(--cinza); }

@@ -118,7 +118,7 @@ export default function Strategy() {
                     const n = words(st[k]);
                     return (
                       <Field key={k} label={l} hint={n > 25 ? `${n} palavras. Tente resumir para até 25.` : `${n} de 25 palavras recomendadas`}>
-                        <textarea rows={2} maxLength={400} value={st[k] || ""} onChange={(e) => set(k, e.target.value)} style={n > 25 ? { borderColor: "#e8a317" } : undefined} />
+                        <textarea rows={2} maxLength={400} value={st[k] || ""} onChange={(e) => set(k, e.target.value)} style={n > 25 ? { borderColor: "#F46B06" } : undefined} />
                       </Field>
                     );
                   })}
@@ -131,7 +131,7 @@ export default function Strategy() {
                       <div key={i} className="row" style={{ flexWrap: "nowrap" }}>
                         <input type="text" maxLength={30} placeholder="R$ 9 bi" value={k.value} onChange={(e) => setItem("kpis", i, "value", e.target.value)} style={{ width: 120 }} aria-label="Número" />
                         <input type="text" maxLength={120} placeholder="Descrição" value={k.label} onChange={(e) => setItem("kpis", i, "label", e.target.value)} aria-label="Descrição" />
-                        <button type="button" className="icon-btn" style={{ color: "#9dbea6" }} onClick={() => delItem("kpis", i)} aria-label="Remover"><Icon name="x" size={16} /></button>
+                        <button type="button" className="icon-btn" style={{ color: "#EAEEF0" }} onClick={() => delItem("kpis", i)} aria-label="Remover"><Icon name="x" size={16} /></button>
                       </div>
                     ))}
                     {st.kpis.length < 4 && <button type="button" className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => addItem("kpis", { value: "", label: "" })}><Icon name="plus" size={16} /> Adicionar número</button>}

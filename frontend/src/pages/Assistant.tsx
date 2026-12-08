@@ -118,7 +118,7 @@ function Answer({ res, onAsk }: { res: any; onAsk: (q: string) => void }) {
   const f = res.filters || {};
   const chips = Object.entries(f).map(([k, v]) => `${FILTER_LABEL[k] || k}: ${Array.isArray(v) ? (v as string[]).join(", ") : v}`);
   const conf = res.confidence ?? 50;
-  const confColor = conf >= 75 ? "var(--brand)" : conf >= 55 ? "#e8a317" : "var(--danger)";
+  const confColor = conf >= 75 ? "var(--brand)" : conf >= 55 ? "#F46B06" : "var(--danger)";
   return (
     <div className="card answer stack">
       <div className="understood">

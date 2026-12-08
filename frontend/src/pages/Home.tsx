@@ -64,7 +64,7 @@ export default function Home() {
                   </div>
                   <div className="stack" style={{ gap: 8 }}>
                     {meta?.specialties.map((s) => (
-                      <Link key={s.code} to={`/ativos?specialty=${s.code}`} className="row" style={{ color: "#cfe3d4", textDecoration: "none" }}>
+                      <Link key={s.code} to={`/ativos?specialty=${s.code}`} className="row" style={{ color: "#EAEEF0", textDecoration: "none" }}>
                         <span style={{ fontWeight: 600 }}>{s.name}</span><span className="spacer" />
                         <strong style={{ color: "#fff", fontSize: "1.2rem" }}>{data.by_specialty[s.code] || 0}</strong>
                       </Link>
@@ -103,7 +103,7 @@ export default function Home() {
                 {alerts.slice(0, 5).map((a) => (
                   <Link key={a.key} to={a.asset_id ? `/ativos/${a.asset_id}` : `/estrategia?sp=${a.strategy}`} className="card hover flat" style={{ padding: 16 }}>
                     <div className="row">
-                      <span className="dot" style={{ background: a.level === "alta" ? "var(--danger)" : a.level === "media" ? "#e8a317" : "#8a9490" }} />
+                      <span className="dot" style={{ background: a.level === "alta" ? "var(--danger)" : a.level === "media" ? "#F46B06" : "#8AA9B7" }} />
                       <strong style={{ color: "var(--ink)" }}>{a.title}</strong>
                       <span className="badge gray">{a.kind}</span>
                     </div>

@@ -210,8 +210,8 @@ export const PriorityBadge = ({ p }: { p?: string | null }) => {
   const cls = p.startsWith("P0") ? "dark" : p.startsWith("P1") ? "green" : "gray";
   return <span className={`badge ${cls}`} title={p.endsWith("c") ? "Condicionado a diligência" : undefined}>{p}</span>;
 };
-export const STATUS_COLOR: Record<string, string> = { Ausente: "#d9483b", Parcial: "#e8a317", "Em construção": "#3a7bd5", Forte: "#23c12e" };
-export const DECISION_COLOR: Record<string, string> = { Atacar: "#23c12e", Expandir: "#148a52", Defender: "#3a7bd5", Diferir: "#e8a317", Despriorizar: "#8a9490" };
+export const STATUS_COLOR: Record<string, string> = { Ausente: "#D82749", Parcial: "#F46B06", "Em construção": "#0049FF", Forte: "#23C02E" };
+export const DECISION_COLOR: Record<string, string> = { Atacar: "#23C02E", Expandir: "#87D78A", Defender: "#0049FF", Diferir: "#F46B06", Despriorizar: "#8AA9B7" };
 
 /* ---------- Estados vazios, de erro e de carregamento ---------- */
 export function Empty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
