@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, download, qs } from "../api";
 import { useApp } from "../context";
 import { fmtDate, relTime } from "../format";
 import Icon from "../components/Icon";
-import { Empty, Loading, PhaseBadge, PriorityBadge, useToast } from "../components/ui";
+import { Empty, ErrorState, Loading, LoadingButton, PhaseBadge, PriorityBadge, Spinner, useToast } from "../components/ui";
 import { AssetSummary } from "../types";
 
 export default function Assets() {
@@ -18,6 +18,9 @@ export default function Assets() {
   };
   const [qText, setQText] = useState(f.q);
   const [data, setData] = useState<{ total: number; items: AssetSummary[] } | null>(null);
+  const [loadErr, setLoadErr] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const set = (k: string, v: string) => {
     const p = new URLSearchParams(params);
@@ -32,11 +35,25 @@ export default function Assets() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qText]);
 
-  useEffect(() => {
-    setData(null);
-    api.get(`/api/assets${qs({ ...f, size: 50 })}`).then(setData).catch((e) => toast(e.message, "error"));
+  /* Mantém a lista antiga na tela (esmaecida) enquanto busca a nova, em vez de piscar o skeleton. */
+  const load = useCallback(() => {
+    setRefreshing(true);
+    setLoadErr("");
+    api.get(`/api/assets${qs({ ...f, size: 50 })}`)
+      .then(setData)
+      .catch((e) => setLoadErr(e.message))
+      .finally(() => setRefreshing(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.toString()]);
+  useEffect(load, [load]);
+
+  const exportXlsx = async () => {
+    setExporting(true);
+    try {
+      await download(`/api/io/export${qs({ specialty: f.specialty, phase: f.phase, priority: f.priority, q: f.q })}`, "ativos.xlsx");
+      toast("Planilha exportada");
+    } catch (e: any) { toast(e.message, "error"); } finally { setExporting(false); }
+  };
 
   const pages = data ? Math.max(1, Math.ceil(data.total / 50)) : 1;
 
@@ -49,9 +66,7 @@ export default function Assets() {
             <p className="lead" style={{ margin: 0 }}>{data ? `${data.total.toLocaleString("pt-BR")} registros encontrados com os filtros atuais.` : "Carregando registros."}</p>
           </div>
           <div className="actions">
-            <button type="button" className="btn ghost" onClick={() => download(`/api/io/export${qs({ specialty: f.specialty, phase: f.phase, priority: f.priority, q: f.q })}`, "ativos.xlsx").catch((e) => toast(e.message, "error"))}>
-              <Icon name="download" size={18} /> Exportar Excel
-            </button>
+            <LoadingButton className="btn ghost" icon="download" loading={exporting} loadingText="Exportando" onClick={exportXlsx}>Exportar Excel</LoadingButton>
             <Link to="/ativos/novo" className="btn primary"><Icon name="plus" size={18} /> Novo ativo</Link>
           </div>
         </div>
@@ -77,12 +92,13 @@ export default function Assets() {
               <option value="phase">Fase</option><option value="priority">Prioridade</option>
             </select>
             {(f.specialty || f.phase || f.priority || f.q) && <button type="button" className="btn link" onClick={() => { setQText(""); setParams({}); }}>Limpar filtros</button>}
+            {refreshing && data && <Spinner size="sm" label="Atualizando" />}
           </div>
-          {!data ? <Loading rows={6} /> : data.items.length === 0 ? (
+          {loadErr && !data ? <ErrorState text={loadErr} onRetry={load} /> : !data ? <Loading rows={6} /> : data.items.length === 0 ? (
             <Empty title="Nenhum ativo encontrado" text="Ajuste os filtros, cadastre um novo ativo ou importe uma planilha da área."
               action={<div className="row"><Link to="/ativos/novo" className="btn primary">Cadastrar ativo</Link><Link to="/importar" className="btn ghost">Importar planilha</Link></div>} />
           ) : (
-            <div className="table-wrap">
+            <div className={`table-wrap ${refreshing ? "is-refreshing" : ""}`} aria-busy={refreshing}>
               <table>
                 <thead><tr><th>Ativo</th><th>Especialidade</th><th>Território</th><th>Empresa</th><th>Fase Libbs</th><th>Prioridade</th><th>Próx. revisão</th><th>Atualizado</th></tr></thead>
                 <tbody>
@@ -98,11 +114,12 @@ export default function Assets() {
               </table>
             </div>
           )}
+          {loadErr && data && <ErrorState text={loadErr} onRetry={load} />}
           {data && pages > 1 && (
             <div className="row" style={{ justifyContent: "flex-end" }}>
-              <button type="button" className="btn ghost sm" disabled={f.page <= 1} onClick={() => set("page", String(f.page - 1))}>Anterior</button>
+              <button type="button" className="btn ghost sm" disabled={f.page <= 1 || refreshing} onClick={() => set("page", String(f.page - 1))}>Anterior</button>
               <span className="small muted">Página {f.page} de {pages}</span>
-              <button type="button" className="btn ghost sm" disabled={f.page >= pages} onClick={() => set("page", String(f.page + 1))}>Próxima</button>
+              <button type="button" className="btn ghost sm" disabled={f.page >= pages || refreshing} onClick={() => set("page", String(f.page + 1))}>Próxima</button>
             </div>
           )}
         </div>

@@ -1,0 +1,98 @@
+/* ux.css | Feedback de carregamento, salvamento e erros.
+   Regras usadas (pesquisa NN/g e guias de loading states):
+   - Até ~250 ms não mostra nada, para não piscar.
+   - Ação do usuário: spinner no próprio botão, que fica travado contra clique duplo.
+   - Conteúdo com layout conhecido: skeleton. Atualizações: mantém o conteúdo antigo esmaecido.
+   - Ações que quase sempre dão certo (mover no pipeline): resultado na hora, com Desfazer. */
+
+/* Barra de progresso no topo */
+.top-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 300; pointer-events: none; opacity: 0; transition: opacity 0.3s var(--ease); }
+.top-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), #7be083); box-shadow: 0 0 10px rgba(35, 193, 46, 0.55); border-radius: 0 3px 3px 0; }
+.top-progress.busy { opacity: 1; }
+.top-progress.busy span { animation: progressCrawl 9s cubic-bezier(0.1, 0.6, 0.2, 1) forwards; }
+.top-progress.done { opacity: 0; transition-delay: 0.2s; }
+.top-progress.done span { width: 100%; }
+@keyframes progressCrawl { 0% { width: 0; } 15% { width: 40%; } 100% { width: 90%; } }
+
+/* Spinner */
+.spinner { display: inline-block; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin 0.7s linear infinite; opacity: 0.9; vertical-align: middle; }
+.spinner.sm { width: 15px; height: 15px; border-width: 2px; }
+.spinner.lg { width: 30px; height: 30px; border-width: 3px; }
+.btn.is-loading { cursor: progress; }
+.btn.is-loading:disabled { opacity: 0.85; }
+
+/* Status de salvamento */
+.save-status { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--muted); min-height: 24px; animation: fadeIn 0.25s ease both; }
+.save-status .dot { width: 8px; height: 8px; border-radius: 50%; background: #e8a317; box-shadow: 0 0 0 4px rgba(232, 163, 23, 0.18); }
+.save-status.dirty { color: #8a5a00; }
+.save-status.saved { color: #11701a; }
+.save-status.saved svg { animation: popIn 0.35s var(--ease) both; }
+
+/* Toasts com ícone, ação e saída animada */
+.toast { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; }
+.toast .t-icon { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); }
+.toast .t-text { flex: 1; line-height: 1.35; }
+.toast .t-action { flex: none; background: none; border: 1px solid rgba(255, 255, 255, 0.45); color: #fff; border-radius: 8px; padding: 5px 12px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+.toast .t-action:hover { background: rgba(255, 255, 255, 0.14); }
+.toast .t-close { flex: none; background: none; border: none; color: rgba(255, 255, 255, 0.7); cursor: pointer; padding: 4px; border-radius: 6px; display: grid; place-items: center; }
+.toast .t-close:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.toast.leaving { animation: toastOut 0.28s var(--ease) forwards; }
+@keyframes toastOut { to { opacity: 0; transform: translateX(32px); } }
+
+/* Atualizando com conteúdo antigo na tela */
+.is-refreshing { opacity: 0.55; transition: opacity 0.2s ease; }
+.skeleton-wrap { animation: fadeIn 0.3s ease both; }
+
+/* Pipeline: card salvando */
+.kcard.saving { opacity: 0.72; cursor: progress; }
+.kcard .k-status { margin-left: auto; color: var(--brand-strong); display: inline-flex; }
+
+/* Erros de formulário */
+.field-error { color: var(--danger); font-size: 0.82rem; font-weight: 600; animation: riseIn 0.25s var(--ease) both; }
+.field.has-error input, .field.has-error select, .field.has-error textarea { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(200, 55, 43, 0.12); }
+.seg.invalid { box-shadow: 0 0 0 2px var(--danger); }
+.error-state { border-color: #f0c9c5; background: #fff8f7; }
+
+/* Barra de salvar fixa no rodapé dos formulários */
+.save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 0; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+.kbd-hint { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; background: #fff; }
+
+/* Movimento reduzido: o spinner continua girando devagar para não parecer travado */
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+  .top-progress.busy span { width: 60%; }
+}
+
+/* ---------- Menu lateral recolhível com botão de três riscas ---------- */
+.app { transition: grid-template-columns 0.35s var(--ease); }
+.app .sidebar { transition: transform 0.35s var(--ease), opacity 0.25s ease, visibility 0s linear 0s; }
+
+/* Desktop recolhido: a coluna do menu vai a zero e o conteúdo ocupa a tela toda */
+@media (min-width: 961px) {
+  .app.collapsed { grid-template-columns: 0 1fr; }
+  .app.collapsed .sidebar { transform: translateX(-100%); opacity: 0; visibility: hidden; overflow: hidden; padding-left: 0; padding-right: 0;
+    transition: transform 0.35s var(--ease), opacity 0.25s ease, visibility 0s linear 0.35s, padding 0.35s var(--ease); }
+}
+
+/* Botão de três riscas que vira X quando o menu está aberto */
+.hamburger { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: #fff; cursor: pointer;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease; }
+.hamburger:hover { background: var(--brand-soft); border-color: var(--brand); }
+.hamburger:active { transform: scale(0.94); }
+.hamburger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--ink); transform-origin: center;
+  transition: transform 0.3s var(--ease), opacity 0.2s ease, width 0.3s var(--ease); }
+.hamburger.is-open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.hamburger.is-open span:nth-child(2) { opacity: 0; width: 0; }
+.hamburger.is-open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* Logo no topo quando o menu está fechado, para a marca não sumir */
+.topbar-logo { height: 22px; width: auto; flex: none; animation: fadeIn 0.3s ease both; }
+
+/* O botão antigo do celular não é mais usado */
+.topbar .menu-btn { display: none !important; }
+
+/* Celular: fundo escuro atrás do menu, que fecha ao tocar */
+.sidebar-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(9, 25, 16, 0.45); backdrop-filter: blur(2px);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+.sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
