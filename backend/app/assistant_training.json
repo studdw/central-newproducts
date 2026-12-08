@@ -1,0 +1,428 @@
+{
+  "_comentario": "Base de treinamento do assistente. Gatilhos indicam a intenção da pergunta; sinônimos fazem termos diferentes significarem a mesma coisa. A equipe também pode ensinar novos termos pela tela Treinar assistente, sem mexer neste arquivo.",
+  "intents": {
+    "find": {
+      "label": "Encontrar ativos",
+      "triggers": [
+        "quais",
+        "quais sao",
+        "o que temos",
+        "temos algo",
+        "mostre",
+        "liste",
+        "procure",
+        "busque",
+        "existe",
+        "tem algum",
+        "ativos de",
+        "produtos para",
+        "oportunidades em"
+      ]
+    },
+    "count": {
+      "label": "Contar",
+      "triggers": [
+        "quantos",
+        "quantas",
+        "quantidade",
+        "numero de",
+        "total de",
+        "contagem"
+      ]
+    },
+    "compare": {
+      "label": "Comparar",
+      "triggers": [
+        "compare",
+        "comparar",
+        "comparacao",
+        "versus",
+        " vs ",
+        " x ",
+        "diferenca entre",
+        "qual e melhor entre",
+        "lado a lado"
+      ]
+    },
+    "summary": {
+      "label": "Resumo de um ativo",
+      "triggers": [
+        "resuma",
+        "resumo",
+        "tudo sobre",
+        "tudo que sabemos",
+        "me fale sobre",
+        "me conta sobre",
+        "detalhes de",
+        "ficha de",
+        "situacao do",
+        "situacao da",
+        "status do",
+        "status da",
+        "como esta o",
+        "como esta a"
+      ]
+    },
+    "late": {
+      "label": "Atrasos e pendências",
+      "triggers": [
+        "atrasado",
+        "atrasados",
+        "atrasada",
+        "atrasadas",
+        "parado",
+        "parados",
+        "vencido",
+        "vencidos",
+        "vencida",
+        "pendente",
+        "pendentes",
+        "desatualizado",
+        "sem atualizacao",
+        "esquecido",
+        "travado",
+        "travados",
+        "revisao vencida"
+      ]
+    },
+    "strategy": {
+      "label": "Estratégia",
+      "triggers": [
+        "estrategia",
+        "tese",
+        "warzone",
+        "one page",
+        "onepage",
+        "jornada",
+        "decisao por territorio",
+        "posicionamento",
+        "plano estrategico",
+        "nossa aposta",
+        "onde vamos jogar"
+      ]
+    },
+    "gaps": {
+      "label": "Lacunas",
+      "triggers": [
+        "gap",
+        "gaps",
+        "lacuna",
+        "lacunas",
+        "white space",
+        "whitespace",
+        "espaco em branco",
+        "onde nao temos",
+        "o que falta",
+        "falta cobrir",
+        "buraco",
+        "sem cobertura",
+        "oportunidade descoberta"
+      ]
+    },
+    "triggers": {
+      "label": "Gatilhos estratégicos",
+      "triggers": [
+        "gatilho",
+        "gatilhos",
+        "eventos externos",
+        "proximos eventos",
+        "o que vem por ai",
+        "o que vai acontecer",
+        "datas importantes",
+        "marcos externos",
+        "calendario",
+        "proximos gatilhos",
+        "quais gatilhos"
+      ]
+    },
+    "competitive": {
+      "label": "Inteligência competitiva",
+      "triggers": [
+        "concorrente",
+        "concorrentes",
+        "concorrencia",
+        "competidor",
+        "competidores",
+        "fila anvisa",
+        "fila da anvisa",
+        "cmed",
+        "deferimento",
+        "deferido",
+        "indeferido",
+        "indeferimento",
+        "registro",
+        "registrou",
+        "bqv",
+        "importacao",
+        "logcomex",
+        "quem esta entrando",
+        "quem vai lancar",
+        "movimento competitivo",
+        "movimentos competitivos",
+        "inteligencia competitiva"
+      ]
+    },
+    "launches": {
+      "label": "Lançamentos previstos",
+      "triggers": [
+        "lancamento",
+        "lancamentos",
+        "lancar",
+        "vamos lancar",
+        "previsto para",
+        "previstos para",
+        "chega ao mercado",
+        "entra no mercado",
+        "roadmap"
+      ]
+    },
+    "owner": {
+      "label": "Responsáveis",
+      "triggers": [
+        "responsavel",
+        "responsaveis",
+        "dono",
+        "donos",
+        "quem cuida",
+        "quem toca",
+        "de quem e",
+        "sob responsabilidade",
+        "carteira de",
+        "ativos do",
+        "ativos da",
+        "projetos do",
+        "projetos da"
+      ]
+    },
+    "documents": {
+      "label": "Documentos",
+      "triggers": [
+        "documento",
+        "documentos",
+        "arquivo",
+        "arquivos",
+        "o que diz",
+        "segundo o",
+        "segundo a",
+        "de acordo com",
+        "no plano",
+        "na apresentacao",
+        "no parecer",
+        "parecer",
+        "pdf",
+        "planilha"
+      ]
+    },
+    "fv": {
+      "label": "Viabilidade",
+      "triggers": [
+        "viabilidade financeira",
+        "fv",
+        "conclusao da fv",
+        "resultado da fv",
+        "gate",
+        "riscos",
+        "risco",
+        "vale a pena",
+        "deu viavel",
+        "inviavel"
+      ]
+    },
+    "recent": {
+      "label": "Novidades",
+      "triggers": [
+        "o que mudou",
+        "mudancas",
+        "novidades",
+        "ultimas alteracoes",
+        "atualizacoes recentes",
+        "atualizados recentemente",
+        "essa semana",
+        "esta semana",
+        "hoje",
+        "recentemente",
+        "historico recente"
+      ]
+    },
+    "help": {
+      "label": "Ajuda",
+      "triggers": [
+        "ajuda",
+        "help",
+        "o que voce faz",
+        "o que posso perguntar",
+        "como usar",
+        "como funciona",
+        "exemplos de pergunta",
+        "me ajuda"
+      ]
+    }
+  },
+  "synonyms": {
+    "obesidade": [
+      "sobrepeso",
+      "emagrecimento",
+      "perda de peso",
+      "glp-1",
+      "glp1",
+      "glp 1",
+      "agonista glp",
+      "antiobesidade",
+      "peso"
+    ],
+    "hipertensao": [
+      "pressao alta",
+      "has",
+      "anti-hipertensivo",
+      "antihipertensivo",
+      "hipertensao resistente"
+    ],
+    "dislipidemia": [
+      "colesterol",
+      "ldl",
+      "hipercolesterolemia",
+      "triglicerides",
+      "estatina",
+      "estatinas",
+      "lipides"
+    ],
+    "diabetes": [
+      "dm2",
+      "dm 2",
+      "glicemia",
+      "antidiabetico",
+      "hiperglicemia",
+      "insulina"
+    ],
+    "insuficiencia cardiaca": [
+      "ic",
+      "icfer",
+      "icfep",
+      "falencia cardiaca"
+    ],
+    "anticoagulacao": [
+      "anticoagulante",
+      "anticoagulantes",
+      "trombose",
+      "fibrilacao atrial",
+      "fa"
+    ],
+    "depressao": [
+      "antidepressivo",
+      "antidepressivos",
+      "tdm",
+      "transtorno depressivo"
+    ],
+    "ansiedade": [
+      "ansiolitico",
+      "ansioliticos",
+      "tag",
+      "panico"
+    ],
+    "insonia": [
+      "sono",
+      "hipnotico",
+      "dormir"
+    ],
+    "enxaqueca": [
+      "migranea",
+      "cefaleia",
+      "dor de cabeca"
+    ],
+    "esquizofrenia": [
+      "antipsicotico",
+      "antipsicoticos",
+      "psicose"
+    ],
+    "tdah": [
+      "deficit de atencao",
+      "hiperatividade"
+    ],
+    "alzheimer": [
+      "demencia",
+      "declinio cognitivo"
+    ],
+    "dermatite atopica": [
+      "eczema",
+      "dermatite"
+    ],
+    "acne": [
+      "espinha",
+      "espinhas",
+      "isotretinoina"
+    ],
+    "psoriase": [
+      "placas psoriasicas"
+    ],
+    "rosacea": [
+      "vermelhidao facial"
+    ],
+    "endometriose": [
+      "dor pelvica"
+    ],
+    "menopausa": [
+      "climaterio",
+      "terapia hormonal",
+      "fogachos"
+    ],
+    "contracepcao": [
+      "anticoncepcional",
+      "anticoncepcionais",
+      "contraceptivo",
+      "contraceptivos",
+      "pilula"
+    ],
+    "licenciamento": [
+      "licenciar",
+      "licenca",
+      "in-licensing",
+      "inlicensing"
+    ],
+    "parceria": [
+      "parceiro",
+      "parceiros",
+      "cdmo",
+      "b2b"
+    ],
+    "desenvolvimento interno": [
+      "interno",
+      "p&d interno",
+      "pd interno",
+      "desenvolvimento proprio"
+    ]
+  },
+  "examples": [
+    {
+      "text": "o que temos para obesidade",
+      "intent": "find"
+    },
+    {
+      "text": "quantos ativos temos em viabilidade",
+      "intent": "count"
+    },
+    {
+      "text": "quem esta na fila da anvisa",
+      "intent": "competitive"
+    },
+    {
+      "text": "o que vamos lancar em 2028",
+      "intent": "launches"
+    },
+    {
+      "text": "quais projetos estao parados",
+      "intent": "late"
+    },
+    {
+      "text": "onde estao nossas lacunas em snc",
+      "intent": "gaps"
+    },
+    {
+      "text": "quais sao os proximos gatilhos",
+      "intent": "triggers"
+    },
+    {
+      "text": "o que mudou essa semana",
+      "intent": "recent"
+    }
+  ]
+}

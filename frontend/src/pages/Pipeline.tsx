@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, qs } from "../api";
 import { useApp } from "../context";
 import Icon from "../components/Icon";
+import Select from "../components/Select";
 import { ErrorState, Loading, PriorityBadge, Spinner, useToast } from "../components/ui";
 import { AssetSummary } from "../types";
 
@@ -109,10 +110,7 @@ export default function Pipeline() {
               <button type="button" className={!sp ? "on" : ""} onClick={() => setSp("")}>Todas</button>
               {meta?.specialties.map((s) => <button type="button" key={s.code} className={sp === s.code ? "on" : ""} onClick={() => setSp(s.code)}>{s.name}</button>)}
             </div>
-            <select value={prio} onChange={(e) => setPrio(e.target.value)} style={{ width: 170 }} aria-label="Prioridade">
-              <option value="">Todas prioridades</option>
-              {meta?.priorities.map((p) => <option key={p}>{p}</option>)}
-            </select>
+            <Select value={prio} onChange={setPrio} options={meta?.priorities || []} placeholder="Todas prioridades" ariaLabel="Prioridade" style={{ width: 190 }} />
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrar por nome, molécula, empresa" style={{ width: 280 }} maxLength={200} aria-label="Filtrar" />
             <label className="row small" style={{ gap: 6 }}><input type="checkbox" checked={hideEnds} onChange={(e) => setHideEnds(e.target.checked)} /> Ocultar lançados e descontinuados</label>
             {refreshing && data && <Spinner size="sm" label="Atualizando" />}
@@ -140,10 +138,8 @@ export default function Pipeline() {
                         </div>
                         <div className="t">{a.name}</div>
                         <div className="muted small">{[a.territory, a.company].filter(Boolean).join(" · ")}</div>
-                        <select className="small" value={a.libbs_phase} aria-label="Mover para fase" disabled={isSaving} onClick={(e) => e.stopPropagation()}
-                          onChange={(e) => move(a.id, e.target.value)} style={{ height: 30, marginTop: 8, fontSize: "0.8rem" }}>
-                          {data.phases.map((ph) => <option key={ph}>{ph}</option>)}
-                        </select>
+                        <Select size="sm" value={a.libbs_phase} onChange={(v) => move(a.id, v)} options={data.phases} allowEmpty={false}
+                          ariaLabel="Mover para fase" disabled={isSaving} style={{ marginTop: 8 }} />
                       </div>
                     );
                   })}

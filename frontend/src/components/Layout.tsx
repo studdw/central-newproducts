@@ -76,7 +76,6 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className={`app ${!isMobile && collapsed ? "collapsed" : ""}`}>
       <aside id="sidebar" className={`sidebar ${isMobile && mobileOpen ? "open" : ""}`} aria-label="Navegação principal" aria-hidden={!open}>
-        <img src="/img/libbs-logo-white.png" alt="Libbs" className="logo" />
         <div className="app-name">New Products Hub<span>Novos Produtos Varejo</span></div>
         <nav className="nav">
           <L to="/" icon="home" label="Início" />
@@ -96,6 +95,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           )}
           <div className="nav-group">Ajuda</div>
           <L to="/como-usar" icon="help" label="Como usar" />
+          {user?.role === "admin" && <L to="/treinamento" icon="spark" label="Treinar assistente" />}
           {user?.role === "admin" && <L to="/usuarios" icon="users" label="Usuários" />}
         </nav>
         <div className="foot">
