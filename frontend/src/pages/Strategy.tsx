@@ -4,6 +4,7 @@ import { api, download } from "../api";
 import { useApp } from "../context";
 import { fmtDateTime } from "../format";
 import Icon from "../components/Icon";
+import Select from "../components/Select";
 import { DECISION_COLOR, ErrorState, Field, Loading, LoadingButton, SaveStatus, STATUS_COLOR, useToast, useUnsavedWarning } from "../components/ui";
 
 const words = (s?: string) => (s || "").trim().split(/\s+/).filter(Boolean).length;
@@ -149,7 +150,7 @@ export default function Strategy() {
                     <div key={i} className="jstep stack" style={{ gap: 8 }}>
                       <div className="bar" style={{ background: STATUS_COLOR[j.status], marginBottom: 0, transition: "background 0.3s" }} />
                       <input type="text" maxLength={80} value={j.phase} onChange={(e) => setItem("journey", i, "phase", e.target.value)} aria-label="Fase" />
-                      <select value={j.status} onChange={(e) => setItem("journey", i, "status", e.target.value)} aria-label="Status">{meta.journey_status.map((s) => <option key={s}>{s}</option>)}</select>
+                      <Select value={j.status} onChange={(v) => setItem("journey", i, "status", v)} allowEmpty={false} ariaLabel="Status" options={meta.journey_status.map((s) => ({ value: s, label: s, color: STATUS_COLOR[s] }))} />
                       <button type="button" className="btn link small" style={{ alignSelf: "flex-start", color: "var(--muted)" }} onClick={() => delItem("journey", i)}>Remover</button>
                     </div>
                   ))}
@@ -165,7 +166,7 @@ export default function Strategy() {
                     <div key={i} className="row" style={{ flexWrap: "nowrap" }}>
                       <span className="dot" style={{ background: DECISION_COLOR[t.decision], transition: "background 0.3s" }} />
                       <input type="text" maxLength={120} placeholder="Ex.: Obesidade" value={t.name} onChange={(e) => setItem("territories", i, "name", e.target.value)} aria-label="Território" />
-                      <select value={t.decision} onChange={(e) => setItem("territories", i, "decision", e.target.value)} style={{ width: 160 }} aria-label="Decisão">{meta.decisions.map((d) => <option key={d}>{d}</option>)}</select>
+                      <Select value={t.decision} onChange={(v) => setItem("territories", i, "decision", v)} allowEmpty={false} ariaLabel="Decisão" style={{ width: 170, flex: "none" }} options={meta.decisions.map((d) => ({ value: d, label: d, color: DECISION_COLOR[d] }))} />
                       <button type="button" className="icon-btn" onClick={() => delItem("territories", i)} aria-label="Remover"><Icon name="x" size={16} /></button>
                     </div>
                   ))}

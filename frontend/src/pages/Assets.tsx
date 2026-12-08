@@ -4,6 +4,7 @@ import { api, download, qs } from "../api";
 import { useApp } from "../context";
 import { fmtDate, relTime } from "../format";
 import Icon from "../components/Icon";
+import Select from "../components/Select";
 import { Empty, ErrorState, Loading, LoadingButton, PhaseBadge, PriorityBadge, Spinner, useToast } from "../components/ui";
 import { AssetSummary } from "../types";
 
@@ -75,22 +76,11 @@ export default function Assets() {
         <div className="wrap stack">
           <div className="row">
             <input type="search" value={qText} onChange={(e) => setQText(e.target.value)} placeholder="Buscar por nome, molécula, empresa, indicação" style={{ maxWidth: 340 }} maxLength={200} aria-label="Buscar" />
-            <select value={f.specialty} onChange={(e) => set("specialty", e.target.value)} style={{ width: 170 }} aria-label="Especialidade">
-              <option value="">Todas especialidades</option>
-              {meta?.specialties.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
-            </select>
-            <select value={f.phase} onChange={(e) => set("phase", e.target.value)} style={{ width: 180 }} aria-label="Fase">
-              <option value="">Todas as fases</option>
-              {meta?.phases.map((p) => <option key={p}>{p}</option>)}
-            </select>
-            <select value={f.priority} onChange={(e) => set("priority", e.target.value)} style={{ width: 160 }} aria-label="Prioridade">
-              <option value="">Todas prioridades</option>
-              {meta?.priorities.map((p) => <option key={p}>{p}</option>)}
-            </select>
-            <select value={f.sort} onChange={(e) => set("sort", e.target.value)} style={{ width: 190 }} aria-label="Ordenar">
-              <option value="updated">Mais recentes</option><option value="name">Nome A a Z</option>
-              <option value="phase">Fase</option><option value="priority">Prioridade</option>
-            </select>
+            <Select value={f.specialty} onChange={(v) => set("specialty", v)} options={(meta?.specialties || []).map((s) => ({ value: s.code, label: s.name }))} placeholder="Todas especialidades" ariaLabel="Especialidade" style={{ width: 190 }} />
+            <Select value={f.phase} onChange={(v) => set("phase", v)} options={meta?.phases || []} placeholder="Todas as fases" ariaLabel="Fase" style={{ width: 190 }} />
+            <Select value={f.priority} onChange={(v) => set("priority", v)} options={meta?.priorities || []} placeholder="Todas prioridades" ariaLabel="Prioridade" style={{ width: 180 }} />
+            <Select value={f.sort} onChange={(v) => set("sort", v)} allowEmpty={false} ariaLabel="Ordenar" style={{ width: 190 }}
+              options={[{ value: "updated", label: "Mais recentes" }, { value: "name", label: "Nome A a Z" }, { value: "phase", label: "Fase" }, { value: "priority", label: "Prioridade" }]} />
             {(f.specialty || f.phase || f.priority || f.q) && <button type="button" className="btn link" onClick={() => { setQText(""); setParams({}); }}>Limpar filtros</button>}
             {refreshing && data && <Spinner size="sm" label="Atualizando" />}
           </div>

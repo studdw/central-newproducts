@@ -1,5 +1,6 @@
 import { FormEvent, KeyboardEvent, useRef, useState } from "react";
 import { useApp } from "../context";
+import Select from "../components/Select";
 import { Field, LoadingButton, SaveStatus, useUnsavedWarning } from "../components/ui";
 
 export type AssetDraft = Record<string, any>;
@@ -109,10 +110,7 @@ export default function AssetForm({ initial, onSubmit, onCancel, submitLabel }: 
             {sec.fields.map(([k, col, req]) => (
               <Field key={k} label={meta.fields[k] + (req ? " *" : "")} hint={HINTS[k]} error={errors[k]} className={col}>
                 {choices[k] ? (
-                  <select value={d[k] ?? ""} onChange={(e) => set(k, e.target.value)}>
-                    {k !== "libbs_phase" && <option value="">Não definido</option>}
-                    {choices[k].map((c) => <option key={c}>{c}</option>)}
-                  </select>
+                  <Select value={d[k] ?? ""} onChange={(v) => set(k, v)} options={choices[k]} allowEmpty={k !== "libbs_phase"} placeholder="Não definido" ariaLabel={meta.fields[k]} />
                 ) : k === "next_review" ? (
                   <input type="date" value={d[k] ?? ""} onChange={(e) => set(k, e.target.value)} />
                 ) : LONG.has(k) ? (
