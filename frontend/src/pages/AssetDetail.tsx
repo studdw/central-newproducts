@@ -4,7 +4,7 @@ import { api, download } from "../api";
 import { useApp } from "../context";
 import { fmtDate, fmtDateTime, fmtSize, relTime } from "../format";
 import Icon from "../components/Icon";
-import { Confirm, Empty, Field, Loading, Modal, PhaseBadge, PriorityBadge, Reveal, useToast } from "../components/ui";
+import { Confirm, Empty, ErrorState, Field, Loading, LoadingButton, Modal, PhaseBadge, PriorityBadge, Reveal, Spinner, useToast, useUnsavedWarning } from "../components/ui";
 import AssetForm from "./AssetForm";
 
 const TABS = ["Visão geral", "Competitivo", "Viabilidade", "Documentos", "Histórico"];
@@ -16,21 +16,41 @@ export default function AssetDetail() {
   const nav = useNavigate();
   const [a, setA] = useState<any>(null);
   const [err, setErr] = useState("");
+  const [notFound, setNotFound] = useState(false);
   const [tab, setTab] = useState(0);
   const [editing, setEditing] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [pptBusy, setPptBusy] = useState(false);
 
   const load = useCallback(() => {
-    api.get(`/api/assets/${id}`).then(setA).catch((e) => setErr(e.message));
+    setErr("");
+    api.get(`/api/assets/${id}`).then(setA).catch((e) => { setErr(e.message); setNotFound(e.status === 404); });
   }, [id]);
   useEffect(load, [load]);
 
-  if (err) return <section className="section"><div className="wrap"><Empty title="Ativo não encontrado" text={err} action={<Link to="/ativos" className="btn ghost">Voltar para ativos</Link>} /></div></section>;
+  if (err && !a) {
+    return (
+      <section className="section"><div className="wrap">
+        {notFound
+          ? <Empty title="Ativo não encontrado" text="Ele pode ter sido excluído." action={<Link to="/ativos" className="btn ghost">Voltar para ativos</Link>} />
+          : <ErrorState text={err} onRetry={load} />}
+      </div></section>
+    );
+  }
   if (!a || !meta) return <section className="section"><div className="wrap"><Loading rows={6} /></div></section>;
 
-  const ppt = () => download(`/api/io/asset/${a.id}/ppt`, "ficha.pptx").then(() => toast("Ficha gerada")).catch((e) => toast(e.message, "error"));
+  const ppt = async () => {
+    setPptBusy(true);
+    try { await download(`/api/io/asset/${a.id}/ppt`, "ficha.pptx"); toast("Ficha gerada e baixada"); }
+    catch (e: any) { toast(e.message, "error"); } finally { setPptBusy(false); }
+  };
   const del = async () => {
     try { await api.del(`/api/assets/${a.id}`); toast("Ativo excluído"); nav("/ativos"); } catch (e: any) { toast(e.message, "error"); }
+  };
+  const switchTab = (i: number) => {
+    if (editing && !window.confirm("Sair da edição? Alterações não salvas serão perdidas.")) return;
+    setTab(i);
+    setEditing(false);
   };
 
   return (
@@ -47,9 +67,9 @@ export default function AssetDetail() {
             <p className="lead" style={{ color: "#b9d6c0", margin: 0 }}>{[a.molecule !== a.name ? a.molecule : null, a.company, a.territory].filter(Boolean).join(" · ") || "Complete as informações principais"}</p>
           </div>
           <div className="actions">
-            <button type="button" className="btn ghost" onClick={ppt}><Icon name="ppt" size={18} /> Gerar ficha PPT</button>
-            <button type="button" className="btn primary" onClick={() => { setTab(0); setEditing(true); }}><Icon name="edit" size={18} /> Editar</button>
-            {user?.role === "admin" && <button type="button" className="btn danger" onClick={() => setConfirmDel(true)} aria-label="Excluir"><Icon name="trash" size={18} /></button>}
+            <LoadingButton className="btn ghost" icon="ppt" loading={pptBusy} loadingText="Gerando" onClick={ppt}>Gerar ficha PPT</LoadingButton>
+            {!editing && <button type="button" className="btn primary" onClick={() => { setTab(0); setEditing(true); }}><Icon name="edit" size={18} /> Editar</button>}
+            {user?.role === "admin" && <button type="button" className="btn danger" onClick={() => setConfirmDel(true)} aria-label="Excluir ativo"><Icon name="trash" size={18} /></button>}
           </div>
         </div>
       </section>
@@ -57,7 +77,7 @@ export default function AssetDetail() {
         <div className="wrap stack" style={{ gap: 24 }}>
           <div className="tabs" role="tablist">
             {TABS.map((t, i) => (
-              <button type="button" role="tab" aria-selected={tab === i} key={t} className={`tab ${tab === i ? "on" : ""}`} onClick={() => { setTab(i); setEditing(false); }}>
+              <button type="button" role="tab" aria-selected={tab === i} key={t} className={`tab ${tab === i ? "on" : ""}`} onClick={() => switchTab(i)}>
                 {t}{i === 1 && a.events.length ? ` (${a.events.length})` : ""}{i === 3 && a.documents.length ? ` (${a.documents.length})` : ""}
               </button>
             ))}
@@ -69,10 +89,16 @@ export default function AssetDetail() {
                   const body: any = { version: a.version };
                   Object.keys(meta.fields).forEach((k) => (body[k] = d[k]));
                   body.specialty_id = d.specialty_id;
-                  await api.patch(`/api/assets/${a.id}`, body);
-                  toast("Alterações salvas");
-                  setEditing(false);
-                  load();
+                  try {
+                    const updated = await api.patch(`/api/assets/${a.id}`, body);
+                    setA((old: any) => ({ ...old, ...updated }));
+                    toast("Alterações salvas");
+                    setEditing(false);
+                    load();
+                  } catch (e: any) {
+                    if (e.status === 409) toast("Outra pessoa editou este ativo enquanto você editava.", "error", { action: { label: "Recarregar", onClick: () => { setEditing(false); load(); } } });
+                    throw e;
+                  }
                 }} />
             ) : <Overview a={a} />)}
             {tab === 1 && <Competitive a={a} reload={load} />}
@@ -82,7 +108,7 @@ export default function AssetDetail() {
           </div>
         </div>
       </section>
-      {confirmDel && <Confirm danger title="Excluir ativo" text={`Excluir definitivamente ${a.name}, com eventos e resumo de FV? Para tirar do pipeline sem perder histórico, prefira mover para Descontinuado.`} onYes={del} onClose={() => setConfirmDel(false)} />}
+      {confirmDel && <Confirm danger confirmLabel="Excluir" title="Excluir ativo" text={`Excluir definitivamente ${a.name}, com eventos e resumo de FV? Para tirar do pipeline sem perder histórico, prefira mover para Descontinuado.`} onYes={del} onClose={() => setConfirmDel(false)} />}
     </>
   );
 }
@@ -132,11 +158,15 @@ function Competitive({ a, reload }: { a: any; reload: () => void }) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [ev, setEv] = useState<any>({ kind: "Fila Anvisa" });
+  const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [removing, setRemoving] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
 
   const add = async (e: FormEvent) => {
     e.preventDefault();
+    if (adding) return;
+    setAdding(true);
     try {
       const body = { ...ev };
       Object.keys(body).forEach((k) => body[k] === "" && (body[k] = null));
@@ -145,20 +175,22 @@ function Competitive({ a, reload }: { a: any; reload: () => void }) {
       setOpen(false);
       setEv({ kind: "Fila Anvisa" });
       reload();
-    } catch (e: any) { toast(e.message, "error"); }
+    } catch (e: any) { toast(e.message, "error"); } finally { setAdding(false); }
   };
   const importFile = async (f: File) => {
     const fd = new FormData();
     fd.append("file", f);
-    setBusy(true);
+    setImporting(true);
     try {
       const r = await api.upload(`/api/io/competitive/${a.id}`, fd);
-      toast(`${r.added} eventos importados de ${r.found} encontrados`);
+      toast(r.added ? `${r.added} eventos importados de ${r.found} encontrados` : "Nenhum evento novo: todos já estavam cadastrados");
       reload();
-    } catch (e: any) { toast(e.message, "error"); } finally { setBusy(false); if (fileRef.current) fileRef.current.value = ""; }
+    } catch (e: any) { toast(e.message, "error"); } finally { setImporting(false); if (fileRef.current) fileRef.current.value = ""; }
   };
   const remove = async (eid: number) => {
-    try { await api.del(`/api/assets/${a.id}/events/${eid}`); reload(); } catch (e: any) { toast(e.message, "error"); }
+    setRemoving(eid);
+    try { await api.del(`/api/assets/${a.id}/events/${eid}`); toast("Evento removido"); reload(); }
+    catch (e: any) { toast(e.message, "error"); } finally { setRemoving(null); }
   };
 
   return (
@@ -167,23 +199,24 @@ function Competitive({ a, reload }: { a: any; reload: () => void }) {
         <div><h2 className="h2">Movimentos competitivos</h2><p className="muted small" style={{ margin: 0 }}>Fila Anvisa, CMED, importações, BQV, deferimentos e lançamentos de concorrentes.</p></div>
         <span className="spacer" />
         <input ref={fileRef} type="file" accept=".xlsx,.xlsm" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
-        <button type="button" className="btn ghost" disabled={busy} onClick={() => fileRef.current?.click()}><Icon name="upload" size={18} /> {busy ? "Importando" : "Importar análise competitiva"}</button>
+        <LoadingButton className="btn ghost" icon="upload" loading={importing} loadingText="Lendo planilha" onClick={() => fileRef.current?.click()}>Importar análise competitiva</LoadingButton>
         <button type="button" className="btn primary" onClick={() => setOpen(true)}><Icon name="plus" size={18} /> Novo evento</button>
       </div>
       {a.events.length === 0 ? <Empty title="Nenhum evento ainda" text="Registre manualmente ou importe uma planilha no modelo de Análise Competitiva (colunas Laboratório, Entrada na fila da Anvisa, Data do deferimento)." /> : (
         <div className="table-wrap"><table>
           <thead><tr><th>Data</th><th>Tipo</th><th>Empresa</th><th>Categoria</th><th>Descrição</th><th></th></tr></thead>
           <tbody>{a.events.map((e: any) => (
-            <tr key={e.id}><td style={{ whiteSpace: "nowrap" }}>{fmtDate(e.event_date) || <span className="muted">Sem data</span>}</td>
+            <tr key={e.id} className={removing === e.id ? "is-refreshing" : ""}><td style={{ whiteSpace: "nowrap" }}>{fmtDate(e.event_date) || <span className="muted">Sem data</span>}</td>
               <td><span className={`badge ${e.kind === "Indeferimento" ? "red" : e.kind === "Lançamento" || e.kind === "Deferimento" ? "green" : "gray"}`}>{e.kind}</span></td>
               <td><strong>{e.company}</strong></td><td>{e.category}</td>
               <td className="small" style={{ maxWidth: 460, whiteSpace: "pre-wrap" }}>{e.description}{e.source && <div className="muted">{e.source}</div>}</td>
-              <td><button type="button" className="icon-btn" aria-label="Remover evento" onClick={() => remove(e.id)}><Icon name="trash" size={16} /></button></td></tr>
+              <td>{removing === e.id ? <Spinner size="sm" label="Removendo" /> :
+                <button type="button" className="icon-btn" aria-label="Remover evento" disabled={removing !== null} onClick={() => remove(e.id)}><Icon name="trash" size={16} /></button>}</td></tr>
           ))}</tbody>
         </table></div>
       )}
       {open && (
-        <Modal title="Novo evento competitivo" onClose={() => setOpen(false)}>
+        <Modal title="Novo evento competitivo" onClose={() => !adding && setOpen(false)}>
           <form onSubmit={add} className="form-grid">
             <Field label="Tipo" className="c-6"><select value={ev.kind} onChange={(e) => setEv({ ...ev, kind: e.target.value })}>{meta?.event_kinds.map((k) => <option key={k}>{k}</option>)}</select></Field>
             <Field label="Data" className="c-6"><input type="date" value={ev.event_date || ""} onChange={(e) => setEv({ ...ev, event_date: e.target.value })} /></Field>
@@ -191,7 +224,10 @@ function Competitive({ a, reload }: { a: any; reload: () => void }) {
             <Field label="Categoria" hint="Ex.: Genérico, Similar, Novo" className="c-6"><input type="text" maxLength={80} value={ev.category || ""} onChange={(e) => setEv({ ...ev, category: e.target.value })} /></Field>
             <Field label="Descrição" className="c-12"><textarea maxLength={4000} value={ev.description || ""} onChange={(e) => setEv({ ...ev, description: e.target.value })} /></Field>
             <Field label="Fonte" hint="Ex.: Painel Anvisa, LogComex, CMED" className="c-12"><input type="text" maxLength={255} value={ev.source || ""} onChange={(e) => setEv({ ...ev, source: e.target.value })} /></Field>
-            <div className="c-12 row" style={{ justifyContent: "flex-end" }}><button type="button" className="btn ghost" onClick={() => setOpen(false)}>Cancelar</button><button className="btn primary">Registrar</button></div>
+            <div className="c-12 row" style={{ justifyContent: "flex-end" }}>
+              <button type="button" className="btn ghost" disabled={adding} onClick={() => setOpen(false)}>Cancelar</button>
+              <LoadingButton type="submit" loading={adding} loadingText="Registrando">Registrar</LoadingButton>
+            </div>
           </form>
         </Modal>
       )}
@@ -203,6 +239,9 @@ function FV({ a, reload }: { a: any; reload: () => void }) {
   const toast = useToast();
   const [f, setF] = useState<any>(a.fv || {});
   const [busy, setBusy] = useState(false);
+  const base = useRef(JSON.stringify(a.fv || {}));
+  const dirty = JSON.stringify(f) !== base.current;
+  useUnsavedWarning(dirty);
   const save = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -211,6 +250,7 @@ function FV({ a, reload }: { a: any; reload: () => void }) {
       delete body.updated_at;
       Object.keys(body).forEach((k) => body[k] === "" && (body[k] = null));
       await api.put(`/api/assets/${a.id}/fv`, body);
+      base.current = JSON.stringify(f);
       toast("Resumo da FV salvo");
       reload();
     } catch (e: any) { toast(e.message, "error"); } finally { setBusy(false); }
@@ -229,7 +269,10 @@ function FV({ a, reload }: { a: any; reload: () => void }) {
         <Field label="Modelo de negócio" className="c-12"><input type="text" maxLength={120} value={f.business_model || ""} onChange={(e) => setF({ ...f, business_model: e.target.value })} /></Field>
         <Field label="Principais riscos" className="c-12"><textarea maxLength={6000} value={f.risks || ""} onChange={(e) => setF({ ...f, risks: e.target.value })} /></Field>
         <Field label="Conclusão" className="c-12"><textarea maxLength={6000} value={f.conclusion || ""} onChange={(e) => setF({ ...f, conclusion: e.target.value })} /></Field>
-        <div className="c-12"><button className="btn primary" disabled={busy}>Salvar resumo</button></div>
+        <div className="c-12 row">
+          <LoadingButton type="submit" loading={busy} loadingText="Salvando" disabled={!dirty}>Salvar resumo</LoadingButton>
+          {dirty && !busy && <span className="save-status dirty"><span className="dot" /> Alterações não salvas</span>}
+        </div>
       </form>
     </div>
   );
@@ -239,6 +282,7 @@ function Docs({ a, reload }: { a: any; reload: () => void }) {
   const toast = useToast();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [downloading, setDownloading] = useState<number | null>(null);
   const send = async (file: File) => {
     const fd = new FormData();
     fd.append("file", file);
@@ -246,14 +290,18 @@ function Docs({ a, reload }: { a: any; reload: () => void }) {
     fd.append("asset_id", String(a.id));
     fd.append("specialty_id", String(a.specialty_id));
     setBusy(true);
-    try { await api.upload("/api/documents", fd); toast("Documento enviado e indexado"); reload(); }
+    try { const d = await api.upload("/api/documents", fd); toast(d.extraction_note || `Documento enviado e indexado em ${d.chunk_count} trecho(s)`, d.extraction_note ? "error" : "ok"); reload(); }
     catch (e: any) { toast(e.message, "error"); } finally { setBusy(false); if (ref.current) ref.current.value = ""; }
+  };
+  const get = async (d: any) => {
+    setDownloading(d.id);
+    try { await download(`/api/documents/${d.id}/download`, d.title); } catch (e: any) { toast(e.message, "error"); } finally { setDownloading(null); }
   };
   return (
     <div className="stack">
       <div className="row"><h2 className="h2">Documentos do ativo</h2><span className="spacer" />
         <input ref={ref} type="file" hidden accept=".pdf,.docx,.pptx,.xlsx,.xlsm,.csv,.txt" onChange={(e) => e.target.files?.[0] && send(e.target.files[0])} />
-        <button type="button" className="btn primary" disabled={busy} onClick={() => ref.current?.click()}><Icon name="upload" size={18} /> {busy ? "Enviando" : "Anexar documento"}</button></div>
+        <LoadingButton icon="upload" loading={busy} loadingText="Enviando e lendo" onClick={() => ref.current?.click()}>Anexar documento</LoadingButton></div>
       {a.documents.length === 0 ? <Empty title="Sem documentos" text="Anexe a FV, pareceres, apresentações ou estudos. O conteúdo passa a aparecer nas respostas do assistente." /> : (
         <div className="grid-2 stagger">
           {a.documents.map((d: any) => (
@@ -261,7 +309,7 @@ function Docs({ a, reload }: { a: any; reload: () => void }) {
               <Icon name="file" size={26} />
               <div><strong style={{ color: "var(--ink)" }}>{d.title}</strong><div className="muted small">{fmtSize(d.size_bytes)} · {fmtDate(d.created_at)}</div></div>
               <span className="spacer" />
-              <button type="button" className="btn ghost sm" onClick={() => download(`/api/documents/${d.id}/download`, d.title).catch((e) => toast(e.message, "error"))}>Baixar</button>
+              <LoadingButton className="btn ghost sm" loading={downloading === d.id} onClick={() => get(d)}>Baixar</LoadingButton>
             </div>
           ))}
         </div>
