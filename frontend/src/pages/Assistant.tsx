@@ -24,10 +24,14 @@ export default function Assistant() {
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
+  const busyRef = useRef(false);            // evita depender do estado "busy" dentro de efeitos
+  const queue = useRef<string[]>([]);       // perguntas que chegaram enquanto outra estava rodando
+  const handled = useRef<string | null>(null);
   const ask = async (text: string) => {
     const t = text.trim();
-    if (t.length < 2 || busy) return;
+    if (t.length < 2) return;
+    if (busyRef.current) { queue.current.push(t); return; }
+    busyRef.current = true;
     setBusy(true);
     setTurns((s) => [...s, { q: t }]);
     setQ("");
@@ -37,16 +41,25 @@ export default function Assistant() {
     } catch (e: any) {
       setTurns((s) => s.map((x, i) => (i === s.length - 1 ? { ...x, err: e.message } : x)));
     } finally {
+      busyRef.current = false;
       setBusy(false);
       inputRef.current?.focus();
+      const next = queue.current.shift();
+      if (next) ask(next);
     }
   };
 
+  /* Pergunta vinda da barra de busca do topo (?q=...).
+     Reage sempre que o parâmetro muda, inclusive quando a pessoa já está nesta página. */
+  const urlQ = params.get("q");
   useEffect(() => {
-    const init = params.get("q");
-    if (init) { ask(init); setParams({}, { replace: true }); }
+    if (!urlQ) { handled.current = null; return; }
+    if (handled.current === urlQ) return;   // evita perguntar duas vezes no modo de desenvolvimento
+    handled.current = urlQ;
+    setParams({}, { replace: true });
+    ask(urlQ);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [urlQ]);
   useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [turns]);
 
   const submit = (e: FormEvent) => { e.preventDefault(); ask(q); };

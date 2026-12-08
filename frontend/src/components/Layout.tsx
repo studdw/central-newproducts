@@ -2,6 +2,7 @@ import { FormEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../context";
 import Icon from "./Icon";
+import ErrorBoundary from "./ErrorBoundary";
 
 const TIMELINE_URL = import.meta.env.VITE_TIMELINE_URL as string | undefined;
 const PREF_KEY = "nph_sidebar_collapsed";
@@ -126,7 +127,9 @@ export default function Layout({ children }: { children: ReactNode }) {
             <button type="button" className="btn ghost sm" onClick={logout}><Icon name="logout" size={16} /> Sair</button>
           </div>
         </header>
-        <main key={loc.pathname} className="page">{children}</main>
+        <main key={loc.pathname} className="page">
+          <ErrorBoundary resetKey={loc.pathname}>{children}</ErrorBoundary>
+        </main>
       </div>
     </div>
   );
