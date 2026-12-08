@@ -49,14 +49,6 @@ h1, h2, h3, .display, .h1, .h2, .num, .num-xl { color: var(--cinza); }
 .btn.danger { color: var(--vermelho); border-color: var(--vermelho-claro); }
 a:hover { color: var(--azul); }
 
-/* barra lateral */
-.sidebar { background: var(--cinza); color: var(--cinza-10); }
-.nav a { color: var(--cinza-10); }
-.nav a:hover { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
-.nav a.active { background: var(--verde); color: #FFFFFF; }
-.nav-group, .sidebar .app-name span { color: var(--verde-30); }
-.nav a .count { background: var(--vermelho); }
-
 /* cards e seções */
 .card.brand, .card.brand .num, .card.brand .num-xl, .card.brand h3 { color: #FFFFFF; }
 .section.deep, .card.dark { color: var(--cinza-10); }
@@ -105,3 +97,26 @@ input:focus, select:focus, textarea:focus, .sel-btn:focus-visible, .sel.open .se
 .q-bubble { background: var(--cinza); }
 .hamburger:hover { background: var(--verde-30); border-color: var(--verde); }
 .hamburger span { background: var(--cinza); }
+/* ---------- Barra lateral verde, página atual em cinza ---------- */
+.sidebar { background: var(--verde); color: #FFFFFF; }
+.sidebar .app-name { color: #FFFFFF; }
+.sidebar .app-name span,
+.nav-group { color: #FFFFFF; opacity: 0.8; font-weight: 700; }
+
+.nav a { color: #FFFFFF; font-weight: 600; }
+.nav a:hover { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+
+/* página em que você está */
+.nav a.active { background: var(--cinza); color: #FFFFFF; font-weight: 700; box-shadow: 0 6px 16px rgba(81, 109, 127, 0.35); }
+.nav a.active .count { background: #FFFFFF; color: var(--cinza); }
+
+/* contador de alertas e rodapé do menu */
+.nav a .count { background: var(--vermelho); color: #FFFFFF; }
+.sidebar .foot { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+.sidebar .foot strong { color: #FFFFFF; }
+.sidebar .foot div { color: #FFFFFF !important; }
+
+/* rolagem dentro do menu */
+.sidebar { scrollbar-color: rgba(255, 255, 255, 0.5) transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.45); border: 3px solid transparent; background-clip: padding-box; }
+.sidebar::-webkit-scrollbar-thumb:hover { background: var(--cinza); }
