@@ -128,18 +128,23 @@ class Strategy(Base):
 
 
 class Document(Base):
+    """Documento enviado (source_type=file) ou link do SharePoint/OneDrive (source_type=link)."""
     __tablename__ = "documents"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(String(255))
     original_name: Mapped[str] = mapped_column(String(255))
-    stored_name: Mapped[str] = mapped_column(String(80), unique=True)
+    stored_name: Mapped[str] = mapped_column(String(80), unique=True)  # links usam "link-<hex>", sem arquivo no disco
     mime: Mapped[str] = mapped_column(String(120))
     size_bytes: Mapped[int] = mapped_column(Integer)
-    sha256: Mapped[str] = mapped_column(String(64), index=True)
+    sha256: Mapped[str] = mapped_column(String(64), index=True)       # links: hash da URL normalizada (evita duplicados)
     specialty_id: Mapped[int | None] = mapped_column(ForeignKey("specialties.id"), nullable=True)
     asset_id: Mapped[int | None] = mapped_column(ForeignKey("assets.id", ondelete="SET NULL"), nullable=True)
     chunk_count: Mapped[int] = mapped_column(Integer, default=0)
     extraction_note: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    source_type: Mapped[str] = mapped_column(String(10), default="file", server_default="file")
+    url: Mapped[str | None] = mapped_column(String(2000), nullable=True)
+    file_kind: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)     # resumo ou trechos importantes (indexado)
     uploaded_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     specialty: Mapped[Specialty | None] = relationship()
