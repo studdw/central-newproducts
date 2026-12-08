@@ -17,6 +17,7 @@ import Login from "./pages/Login";
 import Pipeline from "./pages/Pipeline";
 import Radar from "./pages/Radar";
 import Strategy from "./pages/Strategy";
+import Training from "./pages/Training";
 import Users from "./pages/Users";
 
 function Gate() {
@@ -25,6 +26,7 @@ function Gate() {
   if (!user) return <Login />;
   if (user.must_change_password) return <Account forced />;
   if (!meta) return <div className="section"><Loading /></div>;
+  const admin = user.role === "admin";
   return (
     <Layout>
       <Routes>
@@ -42,7 +44,8 @@ function Gate() {
         <Route path="/historico" element={<HistoryPage />} />
         <Route path="/como-usar" element={<HowTo />} />
         <Route path="/conta" element={<Account />} />
-        <Route path="/usuarios" element={user.role === "admin" ? <Users /> : <Navigate to="/" replace />} />
+        <Route path="/treinamento" element={admin ? <Training /> : <Navigate to="/" replace />} />
+        <Route path="/usuarios" element={admin ? <Users /> : <Navigate to="/" replace />} />
         <Route path="*" element={<div className="section"><div className="wrap stack"><h1 className="h1">Página não encontrada</h1><Link to="/">Voltar ao início</Link></div></div>} />
       </Routes>
     </Layout>
