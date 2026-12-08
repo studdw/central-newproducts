@@ -51,6 +51,8 @@ def summary(a: Asset) -> dict:
         "route": a.route, "owner": a.owner, "expected_launch": a.expected_launch,
         "next_review": a.next_review.isoformat() if a.next_review else None,
         "updated_at": a.updated_at, "interest": a.interest, "clinical_phase": a.clinical_phase,
+        # versao permite mover no pipeline sem buscar o ativo antes (atualizacao otimista mais rapida)
+        "version": a.version,
     }
 
 

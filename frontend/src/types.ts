@@ -9,4 +9,5 @@ export type AssetSummary = {
   id: number; name: string; molecule?: string | null; company?: string | null; specialty?: string; specialty_code?: string;
   territory?: string | null; libbs_phase: string; priority?: string | null; route?: string | null; owner?: string | null;
   expected_launch?: string | null; next_review?: string | null; updated_at: string; interest?: string | null; clinical_phase?: string | null;
+  version?: number;
 };
