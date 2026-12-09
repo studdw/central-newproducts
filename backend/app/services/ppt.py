@@ -8,16 +8,16 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Emu, Inches, Pt
 
-GREEN = RGBColor(0x23, 0xC1, 0x2E)
-DARK = RGBColor(0x0F, 0x2A, 0x1C)
-INK = RGBColor(0x1E, 0x29, 0x24)
-MUTED = RGBColor(0x5B, 0x6B, 0x63)
-SOFT = RGBColor(0xEE, 0xF7, 0xEF)
+GREEN = RGBColor(0x23, 0xC0, 0x2E)
+DARK = RGBColor(0x51, 0x6D, 0x7F)
+INK = RGBColor(0x51, 0x6D, 0x7F)
+MUTED = RGBColor(0x51, 0x6D, 0x7F)
+SOFT = RGBColor(0xEA, 0xEE, 0xF0)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-STATUS_COLORS = {"Ausente": RGBColor(0xD9, 0x48, 0x3B), "Parcial": RGBColor(0xE8, 0xA3, 0x17),
-                 "Em construção": RGBColor(0x3A, 0x7B, 0xD5), "Forte": GREEN}
-DECISION_COLORS = {"Atacar": GREEN, "Expandir": RGBColor(0x14, 0x8A, 0x52), "Defender": RGBColor(0x3A, 0x7B, 0xD5),
-                   "Diferir": RGBColor(0xE8, 0xA3, 0x17), "Despriorizar": RGBColor(0x8A, 0x94, 0x90)}
+STATUS_COLORS = {"Ausente": RGBColor(0xD8, 0x27, 0x49), "Parcial": RGBColor(0xF4, 0x6B, 0x06),
+                 "Em construção": RGBColor(0x00, 0x49, 0xFF), "Forte": GREEN}
+DECISION_COLORS = {"Atacar": GREEN, "Expandir": RGBColor(0x87, 0xD7, 0x8A), "Defender": RGBColor(0x00, 0x49, 0xFF),
+                   "Diferir": RGBColor(0xF4, 0x6B, 0x06), "Despriorizar": RGBColor(0x8A, 0xA9, 0xB7)}
 FONT = "Calibri"
 
 
@@ -78,9 +78,9 @@ def onepage(strategy: dict, priorities: list[dict], logo_path: str | None) -> by
     _box(s, 0, 0, 13.333, 1.25, fill=DARK)
     _text(s, 0.5, 0.28, 9, 0.4, f"Warzone {sp}", size=24, color=WHITE, bold=True)
     _text(s, 0.5, 0.75, 9.5, 0.35, strategy.get("headline") or "Defina a frase síntese na página Estratégia",
-          size=13, color=RGBColor(0xCF, 0xEF, 0xD2))
+          size=13, color=RGBColor(0xEA, 0xEE, 0xF0))
     _text(s, 10.2, 0.3, 2.7, 0.3, f"Atualizado em {date.today().strftime('%d/%m/%Y')}", size=10,
-          color=RGBColor(0xCF, 0xEF, 0xD2), align=PP_ALIGN.RIGHT)
+          color=RGBColor(0xEA, 0xEE, 0xF0), align=PP_ALIGN.RIGHT)
 
     kpis = (strategy.get("kpis") or [])[:4]
     if kpis:
@@ -131,7 +131,7 @@ def onepage(strategy: dict, priorities: list[dict], logo_path: str | None) -> by
     for i, p in enumerate(pr):
         cx = 0.5 + (i % cols) * cw
         cy = by + 0.32 + (i // cols) * 0.6
-        _box(s, cx, cy, cw - 0.12, 0.52, fill=WHITE, radius=True, line=RGBColor(0xD5, 0xE6, 0xD8))
+        _box(s, cx, cy, cw - 0.12, 0.52, fill=WHITE, radius=True, line=RGBColor(0x8A, 0xA9, 0xB7))
         _text(s, cx + 0.1, cy + 0.06, cw - 0.3, 0.2, [[(f"{p.get('priority') or ''} ", {"bold": True, "color": GREEN}),
                                                       (p.get("name") or "", {"bold": True})]], size=9)
         _text(s, cx + 0.1, cy + 0.28, cw - 0.3, 0.2, " · ".join(x for x in [p.get("route"), p.get("expected_launch")] if x) or "Rota a definir",
@@ -163,13 +163,13 @@ def asset_sheet(asset: dict, events: list[dict], fv: dict | None, logo_path: str
     s = prs.slides.add_slide(prs.slide_layouts[6])
     _box(s, 0, 0, 4.6, 7.5, fill=DARK)
     _text(s, 0.5, 0.6, 3.7, 0.3, f"{asset.get('specialty') or ''} · {asset.get('territory') or 'Território a definir'}",
-          size=11, color=RGBColor(0xCF, 0xEF, 0xD2))
+          size=11, color=RGBColor(0xEA, 0xEE, 0xF0))
     _text(s, 0.5, 1.0, 3.7, 1.4, asset.get("name") or "", size=28, bold=True, color=WHITE)
-    _text(s, 0.5, 2.5, 3.7, 0.5, asset.get("molecule") or "", size=12, color=RGBColor(0xCF, 0xEF, 0xD2))
+    _text(s, 0.5, 2.5, 3.7, 0.5, asset.get("molecule") or "", size=12, color=RGBColor(0xEA, 0xEE, 0xF0))
     y = 3.4
     for label, key in (("Fase Libbs", "libbs_phase"), ("Prioridade", "priority"), ("Rota", "route"),
                        ("Lançamento previsto", "expected_launch"), ("Responsável", "owner")):
-        _text(s, 0.5, y, 3.7, 0.2, label, size=9, color=RGBColor(0x9F, 0xC9, 0xA6))
+        _text(s, 0.5, y, 3.7, 0.2, label, size=9, color=RGBColor(0xCD, 0xF1, 0xD6))
         _text(s, 0.5, y + 0.22, 3.7, 0.3, asset.get(key) or "Sem informação", size=13, bold=True, color=WHITE)
         y += 0.7
     _logo(s, logo_path, 0.5, 6.95, 0.3)

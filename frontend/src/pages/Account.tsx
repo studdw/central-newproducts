@@ -46,7 +46,7 @@ export default function Account({ forced = false }: { forced?: boolean }) {
         <input type="password" autoComplete="new-password" value={n2} onChange={(e) => setN2(e.target.value)} maxLength={128} />
       </Field>
       <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
-        {rules.map((r) => <li key={r.t} style={{ color: r.ok ? "#11701a" : "var(--muted)", fontWeight: r.ok ? 700 : 400 }}>{r.t}</li>)}
+        {rules.map((r) => <li key={r.t} style={{ color: r.ok ? "#516D7F" : "var(--muted)", fontWeight: r.ok ? 700 : 400 }}>{r.t}</li>)}
       </ul>
       {err && <div className="error-text" role="alert">{err}</div>}
       <div className="row">

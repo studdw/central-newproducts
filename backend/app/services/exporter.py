@@ -31,7 +31,7 @@ def export_assets(rows: list[dict]) -> bytes:
                 v = v.replace(tzinfo=None)
             line.append(safe_cell(v))
         ws.append(line)
-    fill = PatternFill("solid", fgColor="0F2A1C")
+    fill = PatternFill("solid", fgColor="516D7F")
     for c in ws[1]:
         c.font = Font(bold=True, color="FFFFFF", name="Arial")
         c.fill = fill

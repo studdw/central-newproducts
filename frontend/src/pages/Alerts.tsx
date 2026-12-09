@@ -6,8 +6,8 @@ import { Empty, Loading, useToast } from "../components/ui";
 
 const LEVELS = [
   { k: "alta", t: "Urgente", c: "var(--danger)" },
-  { k: "media", t: "Atenção", c: "#e8a317" },
-  { k: "baixa", t: "Organização", c: "#8a9490" },
+  { k: "media", t: "Atenção", c: "#F46B06" },
+  { k: "baixa", t: "Organização", c: "#8AA9B7" },
 ];
 
 export default function Alerts() {

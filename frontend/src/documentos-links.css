@@ -1,0 +1,25 @@
+
+/* ---------- Documentos: selo de tipo de arquivo e links do SharePoint ---------- */
+.fbadge { position: relative; display: inline-grid; place-items: center; flex: none; width: 40px; height: 46px; border-radius: 8px 14px 8px 8px;
+  background: var(--fc); color: #fff; box-shadow: 0 4px 10px color-mix(in srgb, var(--fc) 30%, transparent); }
+.fbadge::before { content: ""; position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 0 12px 0 6px; background: rgba(255, 255, 255, 0.35); }
+.fbadge-code { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.04em; }
+.fbadge.sm { width: 30px; height: 34px; border-radius: 6px 10px 6px 6px; }
+.fbadge.sm .fbadge-code { font-size: 0.5rem; }
+.fbadge.lg { width: 52px; height: 60px; border-radius: 10px 18px 10px 10px; }
+.fbadge.lg .fbadge-code { font-size: 0.78rem; }
+.fbadge-link { position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--fc);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23516D7F' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E");
+  background-size: 11px; background-repeat: no-repeat; background-position: center; }
+
+.link-preview { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 14px; background: var(--bg-alt); border: 1px solid var(--line);
+  animation: riseIn 0.3s var(--ease) both; }
+.link-preview-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.doc-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.doc-compare > div { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--bg-alt); border: 1px solid var(--line); }
+.doc-compare strong { color: var(--ink); }
+.doc-compare span { font-size: 0.85rem; color: var(--muted); }
+.doc-notes { color: var(--ink-2); margin-top: 4px; max-width: 520px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+@media (max-width: 600px) { .doc-compare { grid-template-columns: 1fr; } }

@@ -58,13 +58,13 @@ export default function AssetDetail() {
       <section className="section tight deep">
         <div className="wrap page-head">
           <div className="stack" style={{ gap: 12 }}>
-            <button type="button" className="btn link" style={{ color: "#9dbea6", alignSelf: "flex-start" }} onClick={() => nav(-1)}><Icon name="back" size={16} /> Voltar</button>
+            <button type="button" className="btn link" style={{ color: "#EAEEF0", alignSelf: "flex-start" }} onClick={() => nav(-1)}><Icon name="back" size={16} /> Voltar</button>
             <div className="row" style={{ gap: 8 }}>
               <span className="badge" style={{ background: "rgba(255,255,255,0.1)", color: "#fff", borderColor: "transparent" }}>{a.specialty}</span>
               <PhaseBadge phase={a.libbs_phase} /><PriorityBadge p={a.priority} />
             </div>
             <h1 className="display" style={{ color: "#fff" }}>{a.name}</h1>
-            <p className="lead" style={{ color: "#b9d6c0", margin: 0 }}>{[a.molecule !== a.name ? a.molecule : null, a.company, a.territory].filter(Boolean).join(" · ") || "Complete as informações principais"}</p>
+            <p className="lead" style={{ color: "#EAEEF0", margin: 0 }}>{[a.molecule !== a.name ? a.molecule : null, a.company, a.territory].filter(Boolean).join(" · ") || "Complete as informações principais"}</p>
           </div>
           <div className="actions">
             <LoadingButton className="btn ghost" icon="ppt" loading={pptBusy} loadingText="Gerando" onClick={ppt}>Gerar ficha PPT</LoadingButton>
