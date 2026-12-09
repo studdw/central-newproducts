@@ -1,0 +1,47 @@
+/* Página inicial estática: ocupa a tela sem rolagem (em telas a partir de 961 px) */
+@media (min-width: 961px) {
+  html.fit-home, html.fit-home body { overflow: hidden; height: 100%; }
+}
+.hm { height: calc(100dvh - var(--topbar-h, 71px)); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(14px, 2.4vh, 24px);
+  padding: clamp(16px, 3vh, 32px) 40px clamp(16px, 3vh, 28px); overflow: hidden; }
+.hm-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); min-height: 0; }
+.hm-copy { display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 2.2vh, 22px); min-height: 0; }
+.hm-title { margin: 0; font-size: clamp(1.8rem, 3.6vh + 1vw, 3.3rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; color: var(--ink); }
+.hm-lead { margin: 0; font-size: clamp(0.92rem, 1.6vh, 1.05rem); color: var(--muted); max-width: 58ch; }
+.hm-copy .ask input { height: clamp(50px, 7vh, 62px); }
+.hm-copy .ask .btn { top: 50%; transform: translateY(-50%); }
+.hm-copy .ask > svg { top: 50%; }
+.hm-visual { position: relative; min-height: 0; border-radius: 140px 28px 28px 28px; overflow: hidden; box-shadow: var(--shadow-l); animation: floatIn 1s var(--ease) both; }
+.hm-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hm-float { position: absolute; left: 20px; bottom: 20px; right: 20px; max-width: 340px; display: flex; align-items: center; gap: 14px;
+  background: #fff; border-radius: 18px; padding: 14px 18px; box-shadow: var(--shadow-l); animation: riseIn 0.9s 0.35s var(--ease) both; }
+.hm-float .num { font-size: 2rem; }
+
+.hm-kpis { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr 1.7fr; gap: 14px; }
+.hm-kpi { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0; padding: clamp(12px, 2vh, 18px) 18px;
+  border-radius: var(--radius); border: 1px solid var(--line); background: #fff; color: inherit; text-decoration: none !important;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s; animation: riseIn 0.5s var(--ease) both; }
+a.hm-kpi:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--brand); }
+.hm-kpi .v { font-size: clamp(1.6rem, 3.6vh, 2.3rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
+.hm-kpi .l { font-size: 0.82rem; color: var(--muted); }
+.hm-kpi.dark { background: var(--forest); border-color: var(--forest); }
+.hm-kpi.dark .v, .hm-kpi.dark .l { color: #fff; }
+.hm-kpi.brand { background: var(--brand); border-color: var(--brand); }
+.hm-kpi.brand .v, .hm-kpi.brand .l { color: #fff; }
+.hm-kpi.alert { border-color: var(--danger); }
+.hm-kpi.alert .v { color: var(--danger); }
+.hm-kpi .t { font-weight: 700; color: var(--ink); font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-sps { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.78rem; color: #fff; opacity: 0.9; }
+
+/* telas baixas: esconde o que é secundário para caber sem rolar */
+@media (max-height: 700px) { .hm-lead { display: none; } }
+@media (max-height: 600px) { .hm-chips { display: none; } .hm-sps { display: none; } }
+
+/* celular e tablet: volta a rolar normalmente */
+@media (max-width: 960px) {
+  .hm { height: auto; overflow: visible; padding: 20px; }
+  .hm-hero { grid-template-columns: 1fr; }
+  .hm-visual { height: 220px; border-radius: 28px; }
+  .hm-kpis { grid-template-columns: 1fr 1fr; }
+  .hm-kpis > :last-child { grid-column: span 2; }
+}
