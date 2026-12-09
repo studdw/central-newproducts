@@ -12,7 +12,7 @@ def utcnow() -> datetime:
 
 
 class AssistantLog(Base):
-    """Cada pergunta feita ao assistente, com o que ele entendeu e o retorno do usuário."""
+    """Cada pergunta feita ao assistente, com o que ele entendeu, a resposta dada e o retorno do usuário."""
     __tablename__ = "assistant_log"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
@@ -23,6 +23,7 @@ class AssistantLog(Base):
     confidence: Mapped[int] = mapped_column(Integer, default=0)  # 0 a 100
     filters: Mapped[dict] = mapped_column(JSON, default=dict)
     result_count: Mapped[int] = mapped_column(Integer, default=0)
+    answer: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # cópia resumida da resposta mostrada
     useful: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     comment: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewed: Mapped[bool] = mapped_column(Boolean, default=False)
