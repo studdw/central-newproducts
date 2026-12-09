@@ -1,0 +1,23 @@
+/* Tela de login estática: ocupa exatamente a tela, sem rolagem (computador e notebook) */
+@media (min-width: 961px) {
+  html.fit-login, html.fit-login body { overflow: hidden; height: 100%; }
+  .login.static { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  .login.static .form-side { min-height: 0; overflow: hidden; justify-content: center;
+    padding: clamp(20px, 5vh, 56px) clamp(28px, 6vw, 88px); gap: clamp(14px, 3vh, 28px); }
+  .login.static .form-side .logo { height: clamp(28px, 5vh, 40px); }
+  .login.static .display { font-size: clamp(1.9rem, 3.4vh + 1.1vw, 3.6rem); }
+  .login.static .lead { margin: 0; }
+  .login.static form.stack { gap: clamp(10px, 1.8vh, 16px); }
+  .login.static form input { height: clamp(40px, 5.5vh, 44px); }
+  .login.static .img-side .overlay { bottom: clamp(20px, 4vh, 40px); padding: clamp(16px, 2.6vh, 26px) 28px; }
+}
+/* telas baixas: esconde o que é secundário para tudo caber */
+@media (min-width: 961px) and (max-height: 720px) { .login.static .lead { display: none; } }
+@media (min-width: 961px) and (max-height: 600px) {
+  .login.static .help-text { display: none; }
+  .login.static .img-side .overlay p { display: none; }
+}
+/* celular: imagem menor em cima e rolagem normal, para o teclado não cobrir o campo */
+@media (max-width: 960px) {
+  .login.static .img-side { min-height: 180px; }
+}

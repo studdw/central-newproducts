@@ -1,8 +1,9 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { api, setCsrf } from "../api";
 import { useApp } from "../context";
 import Icon from "../components/Icon";
 import { Field } from "../components/ui";
+import "./login.css";
 
 export default function Login() {
   const { setUser } = useApp();
@@ -11,6 +12,14 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+
+  /* trava a rolagem da janela enquanto a tela de login estiver aberta */
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("fit-login");
+    window.scrollTo(0, 0);
+    return () => root.classList.remove("fit-login");
+  }, []);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -28,7 +37,7 @@ export default function Login() {
   };
 
   return (
-    <div className="login">
+    <div className="login static">
       <section className="form-side">
         <img src="/img/libbs-logo.png" alt="Libbs" className="logo" />
         <div className="stack" style={{ gap: 12 }}>
@@ -45,14 +54,14 @@ export default function Login() {
               <input type={show ? "text" : "password"} autoComplete="current-password" required value={password} maxLength={128}
                 onChange={(e) => setPassword(e.target.value)} style={{ paddingRight: 84 }} />
               <button type="button" className="btn link small" onClick={() => setShow(!show)}
-                style={{ position: "absolute", right: 14, top: 12 }}>{show ? "Ocultar" : "Mostrar"}</button>
+                style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)" }}>{show ? "Ocultar" : "Mostrar"}</button>
             </div>
           </Field>
           {err && <div className="error-text" role="alert">{err}</div>}
           <button className="btn primary" disabled={busy || !email || !password} style={{ height: 50 }}>
             {busy ? <Icon name="refresh" className="spin" /> : <Icon name="arrow" />} Entrar
           </button>
-          <p className="muted small">Esqueceu a senha ou ainda não tem acesso? Fale com o administrador do Hub na sua equipe.</p>
+          <p className="muted small help-text" style={{ margin: 0 }}>Esqueceu a senha ou ainda não tem acesso? Fale com o administrador do Hub na sua equipe.</p>
         </form>
       </section>
       <section className="img-side" aria-hidden="true">
