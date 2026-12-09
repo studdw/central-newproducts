@@ -5,6 +5,8 @@ import { useApp } from "../context";
 import { fmtDate } from "../format";
 import Icon from "../components/Icon";
 import { DECISION_COLOR, LoadingButton, PhaseBadge, PriorityBadge, Spinner, STATUS_COLOR, useToast } from "../components/ui";
+import { useFitScreen } from "../components/useFitScreen";
+import "./assistant.css";
 
 const GROUPS = [
   { title: "Encontrar", items: ["O que temos para obesidade?", "Ativos prioritários em andamento", "Projetos de licenciamento em SNC"] },
@@ -12,21 +14,24 @@ const GROUPS = [
   { title: "Mercado", items: ["Quem está na fila da Anvisa?", "Movimentos competitivos dos últimos 6 meses", "Quais são os próximos gatilhos?"] },
   { title: "Acompanhar", items: ["Quais projetos estão parados?", "O que mudou essa semana?", "Onde estão nossas lacunas em Cardio?"] },
 ];
+const ALL_EXAMPLES = GROUPS.flatMap((g) => g.items);
 
 type Turn = { q: string; res?: any; err?: string };
 
 export default function Assistant() {
+  useFitScreen("fit-chat");
   const [params, setParams] = useSearchParams();
   const { meta } = useApp();
   const [q, setQ] = useState("");
   const [sp, setSp] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const feedRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const busyRef = useRef(false);            // evita depender do estado "busy" dentro de efeitos
   const queue = useRef<string[]>([]);       // perguntas que chegaram enquanto outra estava rodando
   const handled = useRef<string | null>(null);
+
   const ask = async (text: string) => {
     const t = text.trim();
     if (t.length < 2) return;
@@ -49,64 +54,91 @@ export default function Assistant() {
     }
   };
 
-  /* Pergunta vinda da barra de busca do topo (?q=...).
-     Reage sempre que o parâmetro muda, inclusive quando a pessoa já está nesta página. */
+  /* Pergunta vinda da barra de busca do topo (?q=...), inclusive quando a pessoa já está nesta página. */
   const urlQ = params.get("q");
   useEffect(() => {
     if (!urlQ) { handled.current = null; return; }
-    if (handled.current === urlQ) return;   // evita perguntar duas vezes no modo de desenvolvimento
+    if (handled.current === urlQ) return;
     handled.current = urlQ;
     setParams({}, { replace: true });
     ask(urlQ);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlQ]);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [turns]);
+
+  /* Rola só a área da conversa até a última mensagem. */
+  useEffect(() => {
+    const el = feedRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [turns]);
+
+  useEffect(() => { inputRef.current?.focus(); }, []);
 
   const submit = (e: FormEvent) => { e.preventDefault(); ask(q); };
+  const clear = () => { setTurns([]); queue.current = []; inputRef.current?.focus(); };
 
   return (
-    <section className="section">
-      <div className="wrap split-5-7" style={{ alignItems: "start" }}>
-        <aside className="stack" style={{ position: "sticky", top: 96 }}>
-          <h1 className="h1">Assistente</h1>
-          <p className="lead">Responde com base no que a equipe cadastrou e enviou: ativos, estratégias, concorrência, viabilidade e documentos. Cada resposta mostra a fonte.</p>
+    <div className="as">
+      <header className="as-head">
+        <div className="as-head-row">
+          <div style={{ minWidth: 0 }}>
+            <h1 className="as-title">Assistente</h1>
+            <p className="as-sub">Responde com base em ativos, estratégias, concorrência, viabilidade e documentos. Cada resposta mostra a fonte.</p>
+          </div>
+          <span className="spacer" />
           <div className="seg" role="group" aria-label="Filtrar especialidade">
             <button type="button" className={!sp ? "on" : ""} onClick={() => setSp("")}>Todas</button>
-            {meta?.specialties.map((s) => <button type="button" key={s.code} className={sp === s.code ? "on" : ""} onClick={() => setSp(s.code)}>{s.name}</button>)}
+            {meta?.specialties?.map((s: any) => <button type="button" key={s.code} className={sp === s.code ? "on" : ""} onClick={() => setSp(s.code)}>{s.name}</button>)}
           </div>
-          {GROUPS.map((g) => (
-            <div key={g.title} className="stack" style={{ gap: 8 }}>
-              <h3 className="h3">{g.title}</h3>
-              <div className="chips">{g.items.map((i) => <button type="button" key={i} className="chip" onClick={() => ask(i)} disabled={busy}>{i}</button>)}</div>
-            </div>
-          ))}
-          <p className="muted small">Entende erros de digitação, sinônimos e termos ensinados pela equipe. Nenhum dado é enviado para IA externa. Marque se a resposta ajudou: isso alimenta o treinamento.</p>
-        </aside>
+          {turns.length > 0 && <button type="button" className="btn ghost sm" onClick={clear} disabled={busy}><Icon name="refresh" size={15} /> Nova conversa</button>}
+        </div>
+        {turns.length > 0 && (
+          <div className="as-suggest" aria-label="Sugestões de perguntas">
+            {ALL_EXAMPLES.map((i) => <button type="button" key={i} className="chip" onClick={() => ask(i)} disabled={busy}>{i}</button>)}
+          </div>
+        )}
+      </header>
 
-        <div className="stack" style={{ minHeight: "60vh" }}>
-          {turns.length === 0 && (
-            <div className="card soft flat" style={{ padding: 32 }}>
-              <h2 className="h2">Faça sua primeira pergunta</h2>
-              <p className="muted" style={{ marginBottom: 0 }}>Escreva como falaria com um colega. Exemplo: quantos P0 temos em Cardio? Digite "ajuda" para ver tudo o que eu sei responder.</p>
+      <div ref={feedRef} className="as-feed" aria-live="polite">
+        {turns.length === 0 ? (
+          <div className="as-welcome">
+            <div>
+              <h2>Sobre o que você quer saber?</h2>
+              <p className="muted" style={{ margin: "6px 0 0" }}>Escreva como falaria com um colega, ou comece por um dos exemplos. Digite "ajuda" para ver tudo o que eu sei responder.</p>
             </div>
-          )}
-          {turns.map((t, i) => (
-            <div key={i} className="stack" style={{ gap: 12 }}>
-              <div className="q-bubble">{t.q}</div>
-              {!t.res && !t.err && <div className="card"><div className="row"><Spinner /> Procurando nos ativos, estratégias e documentos</div></div>}
-              {t.err && <div className="card error-state"><span className="error-text">{t.err}</span> <button type="button" className="btn link" onClick={() => ask(t.q)}>Tentar de novo</button></div>}
-              {t.res && <Answer res={t.res} onAsk={ask} />}
+            <div className="as-groups">
+              {GROUPS.map((g) => (
+                <div key={g.title} className="as-group">
+                  <h3>{g.title}</h3>
+                  {g.items.map((i) => <button type="button" key={i} onClick={() => ask(i)}>{i}</button>)}
+                </div>
+              ))}
             </div>
-          ))}
-          <div ref={endRef} />
-          <form onSubmit={submit} className="ask" style={{ position: "sticky", bottom: 16 }}>
+          </div>
+        ) : (
+          <div className="as-thread">
+            {turns.map((t, i) => (
+              <div key={i} className="as-turn">
+                <div className="q-bubble">{t.q}</div>
+                {!t.res && !t.err && <div className="card"><div className="row"><Spinner /> Procurando nos ativos, estratégias e documentos</div></div>}
+                {t.err && <div className="card error-state"><span className="error-text">{t.err}</span> <button type="button" className="btn link" onClick={() => ask(t.q)}>Tentar de novo</button></div>}
+                {t.res && <Answer res={t.res} onAsk={ask} />}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <footer className="as-compose">
+        <div className="as-compose-inner">
+          <form onSubmit={submit} className="ask">
             <Icon name="spark" size={22} />
             <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} placeholder="Pergunte sobre ativos, estratégia, concorrência ou documentos" aria-label="Pergunta" />
             <LoadingButton type="submit" loading={busy} loadingText="Pensando">Perguntar</LoadingButton>
           </form>
+          <div className="as-hint"><span>Enter para enviar</span><span>Entende erros de digitação e sinônimos</span><span>Nenhum dado vai para IA externa</span></div>
         </div>
-      </div>
-    </section>
+      </footer>
+    </div>
   );
 }
 
@@ -118,7 +150,7 @@ function Answer({ res, onAsk }: { res: any; onAsk: (q: string) => void }) {
   const f = res.filters || {};
   const chips = Object.entries(f).map(([k, v]) => `${FILTER_LABEL[k] || k}: ${Array.isArray(v) ? (v as string[]).join(", ") : v}`);
   const conf = res.confidence ?? 50;
-  const confColor = conf >= 75 ? "var(--brand)" : conf >= 55 ? "#e8a317" : "var(--danger)";
+  const confColor = conf >= 75 ? "var(--brand)" : conf >= 55 ? "var(--warn)" : "var(--danger)";
   return (
     <div className="card answer stack">
       <div className="understood">
@@ -129,7 +161,7 @@ function Answer({ res, onAsk }: { res: any; onAsk: (q: string) => void }) {
       {res.corrections?.length > 0 && (
         <p className="small muted" style={{ margin: 0 }}>Corrigi a digitação: {res.corrections.map((c: any) => `${c.de} para ${c.para}`).join(", ")}.</p>
       )}
-      {conf < 55 && <div className="notice small">Não tenho certeza do que você quis dizer. Se a resposta não ajudar, reformule ou use um dos exemplos ao lado.</div>}
+      {conf < 55 && <div className="notice small">Não tenho certeza do que você quis dizer. Se a resposta não ajudar, reformule ou use um dos exemplos.</div>}
       {res.blocks.map((b: any, i: number) => <Block key={i} b={b} onAsk={onAsk} />)}
       {res.suggestions?.length > 0 && (
         <div className="stack" style={{ gap: 6 }}>
@@ -162,7 +194,11 @@ function Answer({ res, onAsk }: { res: any; onAsk: (q: string) => void }) {
           {res.documents.map((d: any, i: number) => (
             <div key={i} className="source">
               <div className="row small"><strong style={{ color: "var(--ink)" }}>{d.title}</strong><span className="muted">{d.location}</span><span className="spacer" />
-                <button type="button" className="btn link small" onClick={() => download(`/api/documents/${d.document_id}/download`, d.title).catch((e) => toast(e.message, "error"))}>Abrir arquivo</button>
+                {d.url ? (
+                  <a className="btn link small" href={d.url} target="_blank" rel="noopener noreferrer">Abrir no SharePoint</a>
+                ) : (
+                  <button type="button" className="btn link small" onClick={() => download(`/api/documents/${d.document_id}/download`, d.title).catch((e: any) => toast(e.message, "error"))}>Abrir arquivo</button>
+                )}
               </div>
               <p className="small" style={{ margin: "6px 0 0", whiteSpace: "pre-wrap" }}>{d.snippet}</p>
             </div>
