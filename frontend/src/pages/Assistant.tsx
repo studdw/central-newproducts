@@ -14,7 +14,7 @@ const GROUPS = [
   { title: "Mercado", items: ["Quem está na fila da Anvisa?", "Movimentos competitivos dos últimos 6 meses", "Quais são os próximos gatilhos?"] },
   { title: "Acompanhar", items: ["Quais projetos estão parados?", "O que mudou essa semana?", "Onde estão nossas lacunas em Cardio?"] },
 ];
-const ALL_EXAMPLES = GROUPS.flatMap((g) => g.items);
+
 
 type Turn = { q: string; res?: any; err?: string };
 
@@ -80,10 +80,7 @@ export default function Assistant() {
     <div className="as">
       <header className="as-head">
         <div className="as-head-row">
-          <div style={{ minWidth: 0 }}>
-            <h1 className="as-title">Assistente</h1>
-            <p className="as-sub">Responde com base em ativos, estratégias, concorrência, viabilidade e documentos. Cada resposta mostra a fonte.</p>
-          </div>
+          <h1 className="as-title">Assistente</h1>
           <span className="spacer" />
           <div className="seg" role="group" aria-label="Filtrar especialidade">
             <button type="button" className={!sp ? "on" : ""} onClick={() => setSp("")}>Todas</button>
@@ -91,19 +88,12 @@ export default function Assistant() {
           </div>
           {turns.length > 0 && <button type="button" className="btn ghost sm" onClick={clear} disabled={busy}><Icon name="refresh" size={15} /> Nova conversa</button>}
         </div>
-        {turns.length > 0 && (
-          <div className="as-suggest" aria-label="Sugestões de perguntas">
-            {ALL_EXAMPLES.map((i) => <button type="button" key={i} className="chip" onClick={() => ask(i)} disabled={busy}>{i}</button>)}
-          </div>
-        )}
       </header>
-
       <div ref={feedRef} className="as-feed" aria-live="polite">
         {turns.length === 0 ? (
           <div className="as-welcome">
             <div>
-              <h2>Sobre o que você quer saber?</h2>
-              <p className="muted" style={{ margin: "6px 0 0" }}>Escreva como falaria com um colega, ou comece por um dos exemplos. Digite "ajuda" para ver tudo o que eu sei responder.</p>
+              <p className="muted" style={{ margin: "6px 0 0" }}>Respondo com base em ativos, estratégias, concorrência, viabilidade e documentos, sempre mostrando a fonte. Escreva como falaria com um colega ou comece por um dos exemplos.</p>
             </div>
             <div className="as-groups">
               {GROUPS.map((g) => (
