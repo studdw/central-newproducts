@@ -6,6 +6,9 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+import json
+import logging
+
 from ..assistant_models import AssistantLog, AssistantTerm
 from ..audit import log
 from ..db import get_db
@@ -31,25 +34,30 @@ def snapshot(res: dict) -> dict:
         if isinstance(b.get("links"), list):
             b["links"] = b["links"][:40]
         blocks.append(b)
-    return {
+    data = {
         "intent": res.get("intent"), "intent_label": res.get("intent_label"), "confidence": res.get("confidence"),
         "filters": res.get("filters", {}), "corrections": res.get("corrections", []), "blocks": blocks,
         "assets": res.get("assets", [])[:30], "documents": res.get("documents", [])[:10],
         "suggestions": res.get("suggestions", [])[:8], "result_count": res.get("result_count", 0),
     }
-
+    # datas e outros tipos viram texto, para o banco conseguir gravar como JSON
+    return json.loads(json.dumps(data, default=str))
 
 @router.post("")
 def ask(body: SearchIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     if not limiter.hit(f"ask:{user.id}", 60, 60):
         raise HTTPException(429, "Muitas perguntas em sequência. Aguarde um minuto.")
     res = answer(db, body.q, body.specialty)
-    entry = AssistantLog(user_id=user.id, question=body.q[:300], question_norm=norm(body.q)[:400], intent=res["intent"],
-                         confidence=res["confidence"], filters=res["filters"], result_count=res["result_count"],
-                         answer=snapshot(res))
-    db.add(entry)
-    db.commit()
-    res["log_id"] = entry.id
+    try:
+        entry = AssistantLog(user_id=user.id, question=body.q[:300], question_norm=norm(body.q)[:400], intent=res["intent"],
+                             confidence=res["confidence"], filters=json.loads(json.dumps(res["filters"], default=str)),
+                             result_count=res["result_count"], answer=snapshot(res))
+        db.add(entry)
+        db.commit()
+        res["log_id"] = entry.id
+    except Exception:
+        db.rollback()
+        logging.getLogger("nph").exception("Falha ao registrar pergunta do assistente")
     return res
 
 
