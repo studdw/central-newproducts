@@ -75,16 +75,43 @@ def _sources_note(db: Session, source_ids: set) -> dict:
     return {"type": "note", "text": txt}
 
 
-QUESTION = {"os produtos de": "Quais produtos possuem {}?", "as apresentações de": "Quais apresentações existem para {}?"}
+QUESTION = {"os produtos de": "Quais produtos possuem {}?", "as apresentações de": "Quais apresentações existem para {}?",
+            "os laboratórios de": "Quais laboratórios concorrem em {}?"}
+
+
+def _asked_terms(p) -> list[str]:
+    return [t for t in (p.terms or []) if len(t) >= 4][:3]
+
+
+def _pipeline_matches(db: Session, terms: list[str]) -> list:
+    if not terms:
+        return []
+    out = []
+    for a in db.query(Asset).options(joinedload(Asset.specialty)).limit(5000):
+        txt = norm(f"{a.name} {a.molecule or ''}")
+        if any(t in txt for t in terms):
+            out.append(a)
+    return out[:20]
 
 
 def _no_sub(db, p, base, what):
+    terms = _asked_terms(p)
     sug = _suggest_subs(db, p)
-    base["blocks"].append({"type": "text", "title": "Não identifiquei o princípio ativo",
-                           "text": f"Escreva o nome do princípio ativo como está no dicionário para eu buscar {what}." +
-                                   (f" Você quis dizer: {', '.join(sug)}?" if sug else " Confira em Central de Dados > Dicionário.")})
+    asked = ", ".join(terms) if terms else "esse princípio ativo"
+    if db.query(Substance.id).first() is None:
+        msg = ("A Central de Dados ainda está vazia, então não tenho produtos, laboratórios nem preços de mercado. "
+               "Importe a lista CMED ou carregue a demonstração em Central de Dados > Visão geral.")
+    else:
+        msg = f"'{asked}' não está no dicionário da Central de Dados."
+        msg += f" Você quis dizer: {', '.join(sug)}?" if sug else " Importe dados dessa substância para eu conseguir responder."
+    base["blocks"].append({"type": "text", "title": f"Não tenho dados de mercado sobre {asked}", "text": msg})
     base["suggestions"] = [QUESTION.get(what, what + " {}").format(s) for s in sug]
-
+    hits = _pipeline_matches(db, terms)
+    if hits:
+        base["blocks"].append({"type": "table", "title": "O que existe no pipeline da Libbs (fatos)",
+                               "columns": ["Ativo", "Molécula", "Empresa", "Especialidade", "Fase"],
+                               "rows": [[a.name, a.molecule or "", a.company or "", a.specialty.name if a.specialty else "", a.libbs_phase] for a in hits],
+                               "links": [a.id for a in hits]})
 
 def _spec_filter(q, p):
     if getattr(p, "specialty", None):
@@ -127,6 +154,8 @@ def ci_companies(db: Session, p, base):
     if p.specialty:
         scope.append(p.specialty)
     if not subs and not p.specialty:
+        if _asked_terms(p):
+            return _no_sub(db, p, base, "os laboratórios de")
         base["blocks"].append({"type": "text", "title": "Qual mercado?", "text": "Diga o princípio ativo ou a especialidade. Ex.: quais laboratórios concorrem em rosuvastatina?"})
         return
     prods = q.limit(3000).all()
