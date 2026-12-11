@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import Icon from "./Icon";
@@ -74,18 +74,17 @@ function seen(): Record<string, boolean> {
   try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
 }
 
-/** Popup de boas-vindas da página: abre centralizado sobre a tela com animação e some ao clicar em "Entendi". */
+/** Aviso flutuante da página: aparece no canto superior direito, sem bloquear a tela, e some ao clicar em "Entendi". */
 export default function PageHelp({ path, forceOpen, onClose }: { path: string; forceOpen: boolean; onClose: () => void }) {
   const help = helpFor(path);
   const id = help?.title || "";
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setLeaving(false);
     if (!help || seen()[id]) { setOpen(false); return; }
-    const t = window.setTimeout(() => setOpen(true), 350);   // deixa a página aparecer antes
+    const t = window.setTimeout(() => setOpen(true), 500);   // deixa a página aparecer antes
     return () => window.clearTimeout(t);
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (forceOpen && help) { setLeaving(false); setOpen(true); } }, [forceOpen, help]);
@@ -98,45 +97,36 @@ export default function PageHelp({ path, forceOpen, onClose }: { path: string; f
 
   useEffect(() => {
     if (!open) return;
-    const opener = document.activeElement as HTMLElement | null;
-    btn.current?.focus();
-    document.documentElement.classList.add("modal-open");
     const h = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
     window.addEventListener("keydown", h);
-    return () => {
-      window.removeEventListener("keydown", h);
-      document.documentElement.classList.remove("modal-open");
-      opener?.focus?.();
-    };
+    return () => window.removeEventListener("keydown", h);
   }, [open, close]);
 
   if (!help || !open) return null;
   return createPortal(
-    <div className={`ph-back ${leaving ? "out" : ""}`} onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="ph-card" role="dialog" aria-modal="true" aria-labelledby="ph-title">
-        <div className="ph-top">
-          <span className="ph-badge"><Icon name="help" size={22} /></span>
-          <div style={{ minWidth: 0 }}>
-            <span className="ph-kicker">Como funciona esta página</span>
-            <h2 id="ph-title">{help.title}</h2>
-          </div>
-          <button type="button" className="ph-x" onClick={close} aria-label="Fechar"><Icon name="x" size={18} /></button>
+    <aside className={`ph-pop ${leaving ? "out" : ""}`} role="complementary" aria-labelledby="ph-title">
+      <span className="ph-arrow" aria-hidden="true" />
+      <div className="ph-top">
+        <span className="ph-badge"><Icon name="help" size={18} /></span>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <span className="ph-kicker">Como funciona esta página</span>
+          <h2 id="ph-title">{help.title}</h2>
         </div>
-        <p className="ph-what">{help.what}</p>
-        <ol className="ph-steps">
-          {help.steps.map((s, i) => (
-            <li key={s} style={{ animationDelay: `${120 + i * 70}ms` }}><span className="ph-n">{i + 1}</span><span>{s}</span></li>
-          ))}
-        </ol>
-        {help.tip && <div className="ph-tip"><Icon name="spark" size={16} /> {help.tip}</div>}
-        <div className="ph-actions">
-          {help.links?.map(([to, l]) => <Link key={to} to={to} className="btn ghost" onClick={close}>{l}</Link>)}
-          <span style={{ flex: 1 }} />
-          <span className="ph-hint">Reabra pelo botão ? no topo</span>
-          <button ref={btn} type="button" className="btn primary" onClick={close}><Icon name="check" size={16} /> Entendi</button>
-        </div>
+        <button type="button" className="ph-x" onClick={close} aria-label="Fechar"><Icon name="x" size={16} /></button>
       </div>
-    </div>,
+      <p className="ph-what">{help.what}</p>
+      <ol className="ph-steps">
+        {help.steps.map((s, i) => (
+          <li key={s} style={{ animationDelay: `${150 + i * 70}ms` }}><span className="ph-n">{i + 1}</span><span>{s}</span></li>
+        ))}
+      </ol>
+      {help.tip && <div className="ph-tip"><Icon name="spark" size={14} /> {help.tip}</div>}
+      <div className="ph-actions">
+        {help.links?.map(([to, l]) => <Link key={to} to={to} className="btn ghost sm" onClick={close}>{l}</Link>)}
+        <span style={{ flex: 1 }} />
+        <button type="button" className="btn primary sm" onClick={close}><Icon name="check" size={14} /> Entendi</button>
+      </div>
+    </aside>,
     document.body,
   );
 }
