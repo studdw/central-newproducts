@@ -127,7 +127,7 @@ function Events() {
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => {
     setErr("");
-    api.get(`/api/automations/events${qs({ kind: f.kind || undefined, pending: f.pending, days: Number(f.days), source: f.source || undefined, page })}`).then(setD).catch((e: any) => setErr(e.message));
+    api.get(`/api/automations/events${qs({ kind: f.kind || undefined, pending: f.pending ? "true" : undefined, days: Number(f.days), source: f.source || undefined, page })}`).then(setD).catch((e: any) => setErr(e.message));
   }, [f, page]);
   useEffect(load, [load]);
   const ack = async () => {
