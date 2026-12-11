@@ -143,3 +143,35 @@ html.modal-open, html.modal-open body { overflow: hidden; }
   .section, .hero { padding-left: 16px; padding-right: 16px; }
   .sidebar { width: 260px; }
 }
+
+/* ---------- Treinar assistente: lista de perguntas ---------- */
+.train-q {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line);
+  box-shadow: var(--shadow-s); transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  animation: riseIn 0.35s var(--ease) both;
+}
+.train-q:hover { border-color: var(--brand); box-shadow: var(--shadow); transform: translateY(-1px); }
+.train-q .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.train-q > .row { flex-wrap: nowrap; gap: 8px; }
+
+/* título da pergunta: texto clicável, sem cara de botão */
+.train-q-title {
+  all: unset; box-sizing: border-box; display: block; max-width: 100%; cursor: pointer;
+  font-family: inherit; font-size: 0.98rem; font-weight: 700; line-height: 1.4; color: var(--ink);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px;
+  transition: color 0.15s ease;
+}
+.train-q-title:hover { color: var(--brand-strong); text-decoration: underline; text-underline-offset: 3px; }
+.train-q-title:focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 3px; }
+
+/* pontuação por intenção (aba Testar) */
+.score-row { display: grid; grid-template-columns: 150px 1fr 48px; gap: 10px; align-items: center; font-size: 0.85rem; }
+.score-row .bar { height: 8px; background: var(--bg-alt); border-radius: 8px; overflow: hidden; }
+.score-row .bar span { display: block; height: 100%; background: var(--brand); border-radius: 8px; transition: width 0.6s var(--ease); }
+
+@media (max-width: 700px) {
+  .train-q { grid-template-columns: 1fr; }
+  .train-q > .row { flex-wrap: wrap; }
+  .train-q-title { white-space: normal; }
+}
