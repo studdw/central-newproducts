@@ -442,3 +442,6 @@ def answer(db: Session, q: str, explicit_sp: str | None = None) -> dict:
 def _has_result(base: dict) -> bool:
     return bool(base["assets"] or base["documents"] or any(b["type"] in ("table", "compare", "asset", "strategy", "gaps", "help") or
                                                            (b["type"] == "stats" and b.get("items")) for b in base["blocks"]))
+
+from .intel_answers import INTEL_HANDLERS  # noqa: E402
+HANDLERS.update(INTEL_HANDLERS)

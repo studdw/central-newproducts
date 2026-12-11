@@ -112,7 +112,6 @@
         "whitespace",
         "espaco em branco",
         "onde nao temos",
-        "o que falta",
         "falta cobrir",
         "buraco",
         "sem cobertura",
@@ -150,15 +149,12 @@
         "deferido",
         "indeferido",
         "indeferimento",
-        "registro",
-        "registrou",
         "bqv",
         "importacao",
         "logcomex",
         "quem esta entrando",
         "quem vai lancar",
         "movimento competitivo",
-        "movimentos competitivos",
         "inteligencia competitiva"
       ]
     },
@@ -255,6 +251,105 @@
         "como funciona",
         "exemplos de pergunta",
         "me ajuda"
+      ]
+    },
+    "ci_substance": {
+      "label": "Produtos por princípio ativo",
+      "triggers": [
+        "principio ativo",
+        "principios ativos",
+        "produtos com principio ativo",
+        "produtos com o principio ativo",
+        "quais produtos possuem",
+        "produtos cadastrados possuem",
+        "produtos registrados",
+        "quem tem registro de",
+        "quem fabrica",
+        "quem vende",
+        "marcas de",
+        "registros de"
+      ]
+    },
+    "ci_companies": {
+      "label": "Laboratórios por mercado",
+      "triggers": [
+        "quais laboratorios",
+        "laboratorios que",
+        "laboratorios concorrem",
+        "quais empresas concorrem",
+        "empresas que concorrem",
+        "quem concorre",
+        "concorrem em",
+        "concorrem no mercado",
+        "fabricantes de",
+        "laboratorios no mercado"
+      ]
+    },
+    "ci_recent": {
+      "label": "Registros atualizados",
+      "triggers": [
+        "registros foram atualizados",
+        "registros atualizados",
+        "registros novos",
+        "novos registros",
+        "mudancas regulatorias",
+        "o que mudou na anvisa",
+        "ultimas publicacoes",
+        "eventos regulatorios",
+        "registros cancelados",
+        "registros vencendo"
+      ]
+    },
+    "ci_presentations": {
+      "label": "Apresentações",
+      "triggers": [
+        "apresentacoes",
+        "apresentacao",
+        "quais concentracoes",
+        "concentracoes",
+        "formas farmaceuticas de",
+        "embalagens",
+        "dosagens",
+        "apresentacoes existem"
+      ]
+    },
+    "ci_similar": {
+      "label": "Produtos semelhantes",
+      "triggers": [
+        "semelhantes",
+        "semelhante a",
+        "parecidos",
+        "parecido com",
+        "caracteristicas semelhantes",
+        "alternativas a",
+        "mesma classe"
+      ]
+    },
+    "ci_missing": {
+      "label": "Informações faltando",
+      "triggers": [
+        "o que falta para analisar",
+        "falta para analisar",
+        "informacoes faltando",
+        "informacoes estao faltando",
+        "estao faltando",
+        "esta faltando",
+        "dados faltando",
+        "dados faltantes",
+        "informacoes faltantes",
+        "faltando para analisar",
+        "completude"
+      ]
+    },
+    "ci_changes": {
+      "label": "Mudanças competitivas",
+      "triggers": [
+        "mudancas competitivas",
+        "movimentacoes competitivas",
+        "movimentos competitivos",
+        "mudancas na concorrencia",
+        "o que mudou na concorrencia",
+        "mudancas competitivas ocorreram"
       ]
     }
   },
@@ -423,6 +518,34 @@
     {
       "text": "o que mudou essa semana",
       "intent": "recent"
+    },
+    {
+      "text": "quais produtos cadastrados possuem rosuvastatina",
+      "intent": "ci_substance"
+    },
+    {
+      "text": "quais laboratorios concorrem em vortioxetina",
+      "intent": "ci_companies"
+    },
+    {
+      "text": "quais registros foram atualizados recentemente",
+      "intent": "ci_recent"
+    },
+    {
+      "text": "quais apresentacoes existem para semaglutida",
+      "intent": "ci_presentations"
+    },
+    {
+      "text": "quais produtos sao semelhantes a brexpiprazol",
+      "intent": "ci_similar"
+    },
+    {
+      "text": "o que falta para analisar o projeto atlas",
+      "intent": "ci_missing"
+    },
+    {
+      "text": "quais mudancas competitivas ocorreram em snc",
+      "intent": "ci_changes"
     }
   ]
 }

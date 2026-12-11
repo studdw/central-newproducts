@@ -8,12 +8,16 @@ import AssetDetail from "./pages/AssetDetail";
 import AssetNew from "./pages/AssetNew";
 import Assets from "./pages/Assets";
 import Assistant from "./pages/Assistant";
+import Competitive from "./pages/Competitive";
+import DataHub from "./pages/DataHub";
 import Documents from "./pages/Documents";
 import HistoryPage from "./pages/HistoryPage";
 import Home from "./pages/Home";
 import HowTo from "./pages/HowTo";
 import Import from "./pages/Import";
 import Login from "./pages/Login";
+import Market from "./pages/Market";
+import Monitoring from "./pages/Monitoring";
 import Pipeline from "./pages/Pipeline";
 import Radar from "./pages/Radar";
 import Strategy from "./pages/Strategy";
@@ -38,6 +42,10 @@ function Gate() {
         <Route path="/ativos/:id" element={<AssetDetail />} />
         <Route path="/radar" element={<Radar />} />
         <Route path="/estrategia" element={<Strategy />} />
+        <Route path="/inteligencia" element={<Competitive />} />
+        <Route path="/mercado" element={<Market />} />
+        <Route path="/monitoramento" element={<Monitoring />} />
+        <Route path="/central-de-dados" element={<DataHub />} />
         <Route path="/documentos" element={<Documents />} />
         <Route path="/importar" element={<Import />} />
         <Route path="/alertas" element={<Alerts />} />
