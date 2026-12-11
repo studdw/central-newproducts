@@ -108,7 +108,7 @@ def detect_header(rows: list[list], entity: str) -> tuple[int, dict[int, str], d
                 if m:
                     kind = m.group(1).upper()
                     rate = (m.group(2) or "").replace(" ", "").replace(",", ".")
-                    rate = "sem impostos" if rate.startswith("sem") else rate
+                    rate = "s/imp" if rate.startswith("sem") else rate
                     prices[ci] = (kind, rate)
                     continue
             f = syn.get(h) or next((fv for k, fv in syn.items() if len(k) >= 6 and h.startswith(k)), None)
@@ -406,6 +406,7 @@ def apply_batch(db: Session, batch: ImportBatch, user_id: int, skip_ambiguous: b
                 pres.validation_status, pres.validated_by, pres.validated_at, pres.updated_at = "validado", user_id, now, now
                 db.flush()
                 for pv in d.get("prices", []):
+                    pv["aliquota"] = "s/imp" if pv["aliquota"].startswith("sem") else pv["aliquota"][:10]
                     k = (pres.id, pv["tipo"], pv["aliquota"], batch.observed_on)
                     if k in existing_prices:
                         continue
