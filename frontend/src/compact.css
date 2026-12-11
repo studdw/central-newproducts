@@ -1,0 +1,123 @@
+/* compact.css | Densidade mais confortável, menu redimensionável, ajuda por página e modais.
+   Importar por ÚLTIMO no main.tsx (depois de theme.css). */
+
+/* ---------- escala geral: tudo um pouco menor, com mais respiro entre linhas ---------- */
+:root { --sidebar: 232px; --radius: 14px; --radius-l: 22px; }
+html { font-size: 14px; }
+body { font-size: 14px; line-height: 1.6; background: var(--bg); }
+html, body, #root { min-height: 100%; }
+.app { min-height: 100vh; min-height: 100dvh; }
+
+.display { font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -0.03em; }
+.h1 { font-size: clamp(1.5rem, 2.2vw, 1.95rem); }
+.h2 { font-size: 1.25rem; }
+.h3 { font-size: 1rem; }
+.lead { font-size: 0.98rem; line-height: 1.6; }
+.num { font-size: 2rem; }
+.num-xl { font-size: clamp(2.4rem, 4.5vw, 3.4rem); }
+.small { font-size: 0.84rem; }
+
+.section { padding: 32px 28px; }
+.section.tight { padding-top: 22px; padding-bottom: 22px; }
+.hero { padding: 36px 28px 32px; gap: 32px; }
+.hero .visual img { height: 340px; }
+.page-head { gap: 20px; }
+.stack { gap: 14px; }
+.card { padding: 18px; }
+.bento { gap: 14px; grid-auto-rows: minmax(118px, auto); }
+
+/* botões e campos */
+.btn { height: 38px; padding: 0 14px; border-radius: 10px; font-size: 0.9rem; }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 0.8rem; border-radius: 8px; }
+input[type="text"], input[type="email"], input[type="password"], input[type="date"], input[type="search"], input[type="number"], select, textarea, .sel-btn {
+  height: 38px; font-size: 0.92rem; border-radius: 10px; }
+textarea { height: auto; }
+.sel.sm .sel-btn { height: 30px; }
+.field { gap: 4px; }
+.field .lbl { font-size: 0.84rem; }
+.form-grid { gap: 12px 14px; }
+.badge { font-size: 0.74rem; padding: 2px 8px; }
+.chip { padding: 5px 12px; font-size: 0.84rem; }
+.seg button { padding: 6px 12px; font-size: 0.86rem; }
+.tab { padding: 10px 12px; font-size: 0.9rem; }
+th { padding: 9px 12px; font-size: 0.84rem; }
+td { padding: 9px 12px; }
+table { font-size: 0.88rem; }
+.ask input { height: 50px; font-size: 0.98rem; border-radius: 14px; padding-left: 46px; }
+.ask > svg { left: 16px; top: 25px; }
+.ask .btn { top: 6px; height: 38px; }
+
+/* ---------- barra superior mais baixa e busca menor ---------- */
+.topbar { padding: 8px 24px; gap: 12px; min-height: 54px; }
+.topbar .search { max-width: 440px; }
+.topbar .search input { height: 34px; font-size: 0.86rem; padding-left: 36px; border-radius: 9px; }
+.topbar .search svg { left: 12px; }
+.topbar .kbd { font-size: 0.7rem; padding: 0 5px; right: 8px; }
+.hamburger { width: 34px; height: 34px; border-radius: 9px; gap: 3.5px; }
+.hamburger span { width: 15px; }
+.hamburger.is-open span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+.hamburger.is-open span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+.avatar { width: 32px; height: 32px; font-size: 0.9rem; }
+.help-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: #fff; }
+.help-btn:hover { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); }
+
+/* ---------- barra lateral: menor, rolagem só no menu e largura ajustável ---------- */
+.sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; padding: 18px 10px 12px; gap: 14px; }
+.sidebar .nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 2px; }
+.sidebar .app-name { font-size: 0.9rem; margin: 0 8px; }
+.sidebar .app-name span { font-size: 0.76rem; }
+.nav a { padding: 7px 10px; gap: 10px; border-radius: 10px; font-size: 0.88rem; min-width: 0; }
+.nav a svg { flex: none; }
+.nav .nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-group { margin-top: 8px; padding: 0 10px 4px; font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; }
+.sidebar .foot { padding: 10px; font-size: 0.8rem; flex: none; }
+
+.sidebar-resizer { position: absolute; top: 0; right: -3px; width: 7px; height: 100%; cursor: col-resize; z-index: 5; touch-action: none; }
+.sidebar-resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background 0.15s; }
+.sidebar-resizer:hover::after, .sidebar-resizer:focus-visible::after, .app.resizing .sidebar-resizer::after { background: rgba(255, 255, 255, 0.85); }
+.sidebar-resizer:focus-visible { outline: none; }
+.app.resizing, .app.resizing .sidebar { transition: none !important; }
+html.is-resizing, html.is-resizing * { cursor: col-resize !important; user-select: none !important; }
+
+/* ---------- modais: cobrem a tela inteira e travam a rolagem da página ---------- */
+html.modal-open, html.modal-open body { overflow: hidden; }
+.modal-back { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 500; padding: 16px;
+  display: flex; align-items: center; justify-content: center; background: rgba(81, 109, 127, 0.45); backdrop-filter: blur(3px); }
+.modal { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); padding: 0; border-radius: 18px; overflow: hidden; width: min(540px, 100%); }
+.modal.lg { width: min(900px, 100%); }
+.modal-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); flex: none; }
+.modal-head .h2 { flex: 1; font-size: 1.15rem; }
+.modal-body { padding: 16px 20px 20px; overflow-y: auto; min-height: 0; }
+.sel-pop { z-index: 600; }
+
+/* ---------- ajuda por página ---------- */
+.page-help { display: flex; gap: 12px; align-items: flex-start; margin: 14px 24px 0; padding: 14px 16px; border-radius: 14px;
+  background: var(--brand-soft); border: 1px solid var(--line); animation: riseIn 0.35s var(--ease) both; }
+.page-help .ph-icon { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--ink); }
+.page-help .ph-body { flex: 1; min-width: 0; font-size: 0.88rem; color: var(--ink); }
+.page-help .ph-body strong { font-size: 0.95rem; }
+.page-help .ph-body p { margin: 2px 0 6px; }
+.page-help .ph-body ol { margin: 0 0 6px; padding-left: 18px; }
+.page-help .ph-body li { margin: 1px 0; }
+.page-help .ph-tip { font-weight: 600; }
+
+.hint-dot { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; margin-left: 4px;
+  font-size: 0.68rem; font-weight: 800; background: var(--bg-alt); color: var(--ink); cursor: help; vertical-align: middle; }
+.hint-dot:hover::after, .hint-dot:focus::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  width: max-content; max-width: 260px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 0.78rem; font-weight: 500;
+  line-height: 1.4; z-index: 50; white-space: normal; }
+
+/* ---------- módulos novos um pouco mais compactos ---------- */
+.ix-kpi { padding: 12px 14px; }
+.ix-kpi strong { font-size: 1.5rem; }
+.ix-panel { padding: 16px; }
+.as-head { padding: 8px 28px; }
+.as-feed { padding: 18px 28px; }
+.as-compose { padding: 10px 28px 12px; }
+
+@media (max-width: 960px) {
+  .topbar { padding: 8px 14px; }
+  .section, .hero { padding-left: 16px; padding-right: 16px; }
+  .page-help { margin: 12px 14px 0; flex-wrap: wrap; }
+  .sidebar { width: 260px; }
+}
