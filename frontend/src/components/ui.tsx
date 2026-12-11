@@ -1,8 +1,9 @@
 import { ButtonHTMLAttributes, createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { onNetworkActivity } from "../api";
 import Icon from "./Icon";
 
-/* ---------- utilitarios de tempo ---------- */
+/* ---------- utilitários de tempo ---------- */
 
 /** Fica true só se `active` continuar true por `ms`. Evita piscar loaders em respostas rápidas. */
 export function useDelayed(active: boolean, ms = 300) {
@@ -66,11 +67,11 @@ export function Spinner({ size = "md", label }: { size?: "sm" | "md" | "lg"; lab
 }
 
 type LoadingButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean; loadingText?: string; icon?: string };
-/** Botão que trava contra clique duplo e mostra o spinner no lugar do ícone, mantendo a largura. */
+/** Botão que trava contra clique duplo e mostra o spinner no lugar do ícone. */
 export function LoadingButton({ loading, loadingText, icon, children, className = "btn primary", disabled, type = "button", ...rest }: LoadingButtonProps) {
   return (
     <button {...rest} type={type} className={`${className} ${loading ? "is-loading" : ""}`} disabled={disabled || loading} aria-busy={loading || undefined}>
-      {loading ? <Spinner size="sm" /> : icon ? <Icon name={icon} size={18} /> : null}
+      {loading ? <Spinner size="sm" /> : icon ? <Icon name={icon} size={16} /> : null}
       <span>{loading && loadingText ? loadingText : children}</span>
     </button>
   );
@@ -96,11 +97,7 @@ export function TopProgress() {
         window.clearTimeout(hideTimer.current);
         if (shown.current) { setState("busy"); return; }
         if (showTimer.current === undefined) {
-          showTimer.current = window.setTimeout(() => {
-            showTimer.current = undefined;
-            shown.current = true;
-            setState("busy");
-          }, 250);
+          showTimer.current = window.setTimeout(() => { showTimer.current = undefined; shown.current = true; setState("busy"); }, 250);
         }
       } else {
         if (showTimer.current !== undefined) { window.clearTimeout(showTimer.current); showTimer.current = undefined; }
@@ -142,12 +139,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="toast-zone" aria-live="polite">
         {items.map((t) => (
           <div key={t.id} className={`toast ${t.kind === "error" ? "error" : ""} ${t.leaving ? "leaving" : ""}`} role={t.kind === "error" ? "alert" : "status"}>
-            <span className="t-icon"><Icon name={t.kind === "error" ? "x" : "check"} size={15} /></span>
+            <span className="t-icon"><Icon name={t.kind === "error" ? "x" : "check"} size={14} /></span>
             <span className="t-text">{t.text}</span>
-            {t.action && (
-              <button type="button" className="t-action" onClick={() => { t.action!.onClick(); dismiss(t.id); }}>{t.action.label}</button>
-            )}
-            <button type="button" className="t-close" aria-label="Fechar aviso" onClick={() => dismiss(t.id)}><Icon name="x" size={14} /></button>
+            {t.action && <button type="button" className="t-action" onClick={() => { t.action!.onClick(); dismiss(t.id); }}>{t.action.label}</button>}
+            <button type="button" className="t-close" aria-label="Fechar aviso" onClick={() => dismiss(t.id)}><Icon name="x" size={13} /></button>
           </div>
         ))}
       </div>
@@ -155,30 +150,39 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/* ---------- Modal (Esc fecha, foco volta para quem abriu) ---------- */
+/* ---------- Modal ----------
+   Renderizado direto no <body> (portal). Assim o fundo escurecido cobre a tela inteira,
+   sem ser cortado por elementos animados da página, e a rolagem da página fica travada. */
+let openModals = 0;
 export function Modal({ title, children, onClose, size }: { title: string; children: ReactNode; onClose: () => void; size?: "lg" }) {
   const box = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    const first = box.current?.querySelector<HTMLElement>("input, select, textarea, button:not(.icon-btn)");
-    first?.focus();
+    box.current?.querySelector<HTMLElement>("input, select, textarea, button:not(.icon-btn)")?.focus();
     const h = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     window.addEventListener("keydown", h);
-    return () => { window.removeEventListener("keydown", h); opener?.focus?.(); };
+    openModals += 1;
+    document.documentElement.classList.add("modal-open");
+    return () => {
+      window.removeEventListener("keydown", h);
+      openModals = Math.max(0, openModals - 1);
+      if (!openModals) document.documentElement.classList.remove("modal-open");
+      opener?.focus?.();
+    };
   }, []);
-  return (
+  return createPortal(
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} className={`modal ${size || ""}`} role="dialog" aria-modal="true" aria-label={title}>
-        <div className="row" style={{ marginBottom: 18 }}>
+        <div className="modal-head">
           <h2 className="h2">{title}</h2>
-          <span className="spacer" />
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Fechar"><Icon name="x" /></button>
         </div>
-        {children}
+        <div className="modal-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -191,7 +195,7 @@ export function Confirm({ title, text, onYes, onClose, danger, confirmLabel = "C
   return (
     <Modal title={title} onClose={() => !busy && onClose()}>
       <p className="muted">{text}</p>
-      <div className="row" style={{ justifyContent: "flex-end", marginTop: 20 }}>
+      <div className="row" style={{ justifyContent: "flex-end", marginTop: 16 }}>
         <button type="button" className="btn ghost" onClick={onClose} disabled={busy}>Cancelar</button>
         <LoadingButton className={`btn ${danger ? "danger" : "primary"}`} loading={busy} onClick={yes}>{confirmLabel}</LoadingButton>
       </div>
@@ -218,7 +222,7 @@ export function Empty({ title, text, action }: { title: string; text: string; ac
   return (
     <div className="empty">
       <h3 className="h3">{title}</h3>
-      <p className="muted" style={{ margin: "4px 0 14px" }}>{text}</p>
+      <p className="muted" style={{ margin: "4px 0 12px" }}>{text}</p>
       {action}
     </div>
   );
@@ -228,22 +232,21 @@ export function ErrorState({ text, onRetry }: { text: string; onRetry?: () => vo
   return (
     <div className="empty error-state" role="alert">
       <h3 className="h3">Não foi possível carregar</h3>
-      <p className="muted" style={{ margin: "4px 0 14px" }}>{text}</p>
-      {onRetry && <button type="button" className="btn ghost" onClick={onRetry}><Icon name="refresh" size={18} /> Tentar novamente</button>}
+      <p className="muted" style={{ margin: "4px 0 12px" }}>{text}</p>
+      {onRetry && <button type="button" className="btn ghost" onClick={onRetry}><Icon name="refresh" size={16} /> Tentar novamente</button>}
     </div>
   );
 }
 
 export const Skeleton = ({ h = 20, w = "100%" }: { h?: number; w?: number | string }) => <div className="skeleton" style={{ height: h, width: w }} />;
 
-/** Skeleton que só aparece depois de 250 ms e reserva o espaço para a página não "pular". */
 export function Loading({ rows = 4 }: { rows?: number }) {
   const show = useDelayed(true, 250);
-  const minHeight = 34 + (rows - 1) * 72;
+  const minHeight = 30 + (rows - 1) * 60;
   if (!show) return <div aria-busy="true" style={{ minHeight }} />;
   return (
     <div className="stack skeleton-wrap" aria-busy="true" aria-label="Carregando" style={{ minHeight }}>
-      {Array.from({ length: rows }).map((_, i) => <Skeleton key={i} h={i === 0 ? 34 : 56} w={i === 0 ? "40%" : "100%"} />)}
+      {Array.from({ length: rows }).map((_, i) => <Skeleton key={i} h={i === 0 ? 28 : 48} w={i === 0 ? "40%" : "100%"} />)}
     </div>
   );
 }
@@ -256,4 +259,9 @@ export function Field({ label, hint, error, children, className = "" }: { label:
       {error ? <span className="field-error" role="alert">{error}</span> : hint && <span className="hint">{hint}</span>}
     </label>
   );
+}
+
+/** Ícone "?" com explicação curta ao passar o mouse ou focar. */
+export function Hint({ text }: { text: string }) {
+  return <span className="hint-dot" tabIndex={0} role="note" aria-label={text} data-tip={text}>?</span>;
 }
