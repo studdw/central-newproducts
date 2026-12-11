@@ -9,7 +9,9 @@ from fastapi.responses import JSONResponse
 from . import seed
 from .config import get_settings
 from .db import Base, SessionLocal, engine
-from .routers import alerts, assets, auth, documents, history, io, meta, search, strategy, users
+from . import intel_models  # noqa: F401  registra as tabelas novas
+from .routers import (alerts, assets, auth, competitive, data_hub, documents, history, io, market, meta, ml,
+                      monitoring, search, strategy, users)
 
 settings = get_settings()
 logger = logging.getLogger("nph")
@@ -78,7 +80,8 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Erro interno. Tente novamente ou avise o administrador."})
 
 
-for r in (auth, users, meta, assets, strategy, documents, search, alerts, history, io):
+for r in (auth, users, meta, assets, strategy, documents, search, alerts, history, io,
+          data_hub, competitive, market, monitoring, ml):
     app.include_router(r.router)
 
 

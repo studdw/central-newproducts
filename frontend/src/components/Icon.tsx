@@ -27,6 +27,16 @@ const P: Record<string, string> = {
   refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6",
   timeline: "M3 12h18M7 12V7M12 12v6M17 12V8",
   key: "M15 7a4 4 0 1 1-3.5 6L4 20v-3h3v-3h3l1.5-1.5A4 4 0 0 1 15 7z",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  database: "M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6",
+  chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  pill: "M10.5 3.5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7-7zM7 7l10 10",
+  activity: "M3 12h4l3-8 4 16 3-8h4",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+  layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",
+  compare: "M8 3v18M16 3v18M3 8h5M16 16h5M3 16h5M16 8h5",
+  flask: "M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10",
+  play: "M7 4v16l13-8z",
 };
 
 export default function Icon({ name, size = 20, stroke = 2, className }: { name: string; size?: number; stroke?: number; className?: string }) {

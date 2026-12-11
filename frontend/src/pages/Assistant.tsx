@@ -248,7 +248,7 @@ function Block({ b, onAsk }: { b: any; onAsk: (q: string) => void }) {
         <tbody>{b.rows.map((r: string[], i: number) => {
           const id = b.links?.[i];
           return (
-            <tr key={i} className={id ? "click" : ""} onClick={() => id && nav(`/ativos/${id}`)}>
+            <tr key={i} className={id ? "click" : ""} onClick={() => id && nav(`${b.link_base || "/ativos/"}${id}`)}>
               {r.map((c, j) => <td key={j} className={j > 2 ? "small" : ""} style={j === 0 ? { fontWeight: 700, color: "var(--ink)", whiteSpace: "nowrap" } : undefined}>{c}</td>)}
             </tr>
           );

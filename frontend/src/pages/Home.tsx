@@ -101,7 +101,7 @@ export default function Home() {
             ) : (
               <div className="stack stagger" style={{ gap: 10 }}>
                 {alerts.slice(0, 5).map((a) => (
-                  <Link key={a.key} to={a.asset_id ? `/ativos/${a.asset_id}` : `/estrategia?sp=${a.strategy}`} className="card hover flat" style={{ padding: 16 }}>
+                  <Link key={a.key} to={a.link || (a.asset_id ? `/ativos/${a.asset_id}` : `/estrategia?sp=${a.strategy}`)} className="card hover flat" style={{ padding: 16 }}>
                     <div className="row">
                       <span className="dot" style={{ background: a.level === "alta" ? "var(--danger)" : a.level === "media" ? "var(--warn)" : "var(--cinza-60, #8AA9B7)" }} />
                       <strong style={{ color: "var(--ink)" }}>{a.title}</strong>

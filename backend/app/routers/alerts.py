@@ -6,10 +6,13 @@ from sqlalchemy.orm import Session, joinedload
 
 from ..constants import ACTIVE_PHASES
 from ..db import get_db
-from ..models import AlertDismissal, Asset, Strategy, User
+from ..intel_models import MarketProduct, RegulatoryEvent
+from ..models import AlertDismissal, Asset, Specialty, Strategy, User
 from ..security import current_user
 
 router = APIRouter(prefix="/api/alerts", tags=["alerts"])
+REG_LABEL = {"novo_registro": "Novo registro", "mudanca_status": "Mudança de situação", "cancelamento": "Cancelamento",
+             "vencimento_proximo": "Vencimento de registro", "atualizacao": "Atualização regulatória"}
 
 
 def _aware(dt):
@@ -60,6 +63,17 @@ def compute(db: Session, user: User) -> list[dict]:
                                "kind": "Gatilho estratégico", "title": t.get("text"),
                                "detail": ("Aconteceu em " if delta < 0 else "Previsto para ") + dd.strftime("%d/%m/%Y") + f". Avalie impacto em {st.specialty.name}.",
                                "strategy": st.specialty.code, "specialty": st.specialty.name})
+    # eventos regulatórios ainda sem ciência (últimos 30 dias)
+    specs = {s.id: s.name for s in db.query(Specialty)}
+    since = now - timedelta(days=30)
+    rows = db.query(RegulatoryEvent, MarketProduct).outerjoin(MarketProduct, MarketProduct.id == RegulatoryEvent.product_id) \
+        .filter(RegulatoryEvent.acknowledged.is_(False), RegulatoryEvent.detected_at >= since) \
+        .order_by(RegulatoryEvent.detected_at.desc()).limit(30).all()
+    for e, p in rows:
+        alerts.append({"key": f"reg:{e.id}", "level": "alta" if e.kind in ("novo_registro", "cancelamento") else "media",
+                       "kind": REG_LABEL.get(e.kind, "Evento regulatório"), "title": e.title,
+                       "detail": f"Detectado em {_aware(e.detected_at).strftime('%d/%m/%Y')}. Registre ciência em Monitoramento.",
+                       "link": "/monitoramento?aba=eventos", "specialty": specs.get(p.specialty_id) if p else "Mercado"})
     dismissed = {d.alert_key for d in db.query(AlertDismissal).filter(AlertDismissal.user_id == user.id,
                                                                        AlertDismissal.until >= today)}
     order = {"alta": 0, "media": 1, "baixa": 2}

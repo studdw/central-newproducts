@@ -50,7 +50,7 @@ export default function Alerts() {
                         <div className="row" style={{ gap: 8 }}><strong style={{ color: "var(--ink)" }}>{a.title}</strong><span className="badge gray">{a.kind}</span><span className="badge">{a.specialty}</span></div>
                         <div className="muted small" style={{ marginTop: 4 }}>{a.detail}{a.owner ? ` Responsável: ${a.owner}.` : ""}</div>
                       </div>
-                      <Link to={a.asset_id ? `/ativos/${a.asset_id}` : `/estrategia?sp=${a.strategy}`} className="btn ghost sm">Abrir</Link>
+                      <Link to={a.link || (a.asset_id ? `/ativos/${a.asset_id}` : `/estrategia?sp=${a.strategy}`)} className="btn ghost sm">Abrir</Link>
                       <button type="button" className="btn link small" onClick={() => dismiss(a.key)}>Adiar</button>
                     </div>
                   ))}
