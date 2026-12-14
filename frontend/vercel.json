@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://new-products-hub-api.onrender.com/api/$1" },
+    { "source": "/api/(.*)", "destination": "https://central-newproducts-s3xu.vercel.app/api/$1" },
     { "source": "/((?!assets/|img/).*)", "destination": "/index.html" }
   ],
   "headers": [
